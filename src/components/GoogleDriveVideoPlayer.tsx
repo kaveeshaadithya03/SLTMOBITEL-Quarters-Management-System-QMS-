@@ -16,25 +16,9 @@ export const defaultDriveVideos: VideoItem[] = [
     id: 'vid-qms-system-walkthrough',
     title: 'SLT Quarters Management System Complete Walkthrough Video',
     category: 'System Demo',
-    driveUrl: 'https://drive.google.com/file/d/1V1_SLT_QMS_Full_Demo_VideoID/view?usp=sharing',
+    driveUrl: 'https://drive.google.com/file/d/1XseJwK8BEo5_2reWHgMQh2Y2zGZFbnWv/view?usp=sharing',
     duration: '04:45',
     description: 'Comprehensive video demonstration covering employee application submission, 6-stage mandatory Chief approval chain, quarters allocation, and rental deduction processing.'
-  },
-  {
-    id: 'vid-employee-app-guide',
-    title: 'How to Apply for Quarters & Track Approval Status',
-    category: 'Employee Guide',
-    driveUrl: 'https://drive.google.com/file/d/1V2_Employee_App_Tutorial_VideoID/view?usp=sharing',
-    duration: '03:12',
-    description: 'Step-by-step video guide for SLT employees on choosing allocatable quarters, estimating payroll deductions, and booking physical inspections.'
-  },
-  {
-    id: 'vid-rtom-inspection-guide',
-    title: 'RTOM & Admin Quarters Physical Inspection & Handover Video',
-    category: 'RTOM & Admin',
-    driveUrl: 'https://drive.google.com/file/d/1V3_RTOM_Inspection_VideoID/view?usp=sharing',
-    duration: '05:20',
-    description: 'Operational video standard for Estates Officers & RTOM Regional Officers on condition reporting, inventory verification, and occupancy handover.'
   }
 ]
 

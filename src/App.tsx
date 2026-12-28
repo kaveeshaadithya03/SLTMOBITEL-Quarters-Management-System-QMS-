@@ -170,9 +170,42 @@ export default function App() {
         )}
       </main>
 
-      {/* FOOTER */}
-      <footer className="border-t border-line bg-white py-4 px-6 text-center text-xs font-bold text-slate-500">
-        <p>Sri Lanka Telecom PLC © {new Date().getFullYear()} · SLTMOBITEL Quarters Management System (QMS)</p>
+      {/* FOOTER WITH SUPERVISOR & TEAM CREDITS */}
+      <footer className="border-t border-line bg-white py-5 px-6 text-xs text-slate-600">
+        <div className="mx-auto max-w-[1700px] flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/slt-logo.png" alt="SLTMOBITEL" className="h-7 w-auto object-contain opacity-90" />
+            <div>
+              <strong className="block text-xs font-black text-[#073b70]">Sri Lanka Telecom PLC © {new Date().getFullYear()}</strong>
+              <span className="text-[11px] text-muted font-semibold">SLTMOBITEL Quarters Management System (QMS)</span>
+            </div>
+          </div>
+
+          {/* Project Team & Supervision Badge */}
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-gradient-to-r from-blue-50/90 via-canvas to-emerald-50/80 p-2.5 px-4 border border-line shadow-2xs">
+            <div className="flex items-center gap-2 border-r border-line/80 pr-3.5">
+              <span className="grid size-7 place-items-center rounded-lg bg-[#073b70] text-white text-[10px] font-black shadow-2xs">
+                SUP
+              </span>
+              <div>
+                <span className="text-[10px] font-extrabold text-muted uppercase tracking-wider block">Project Supervisor</span>
+                <strong className="text-xs font-black text-[#073b70]">Kalindu Lakshan</strong>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 text-xs">
+              <span className="text-[10px] font-extrabold text-muted uppercase tracking-wider block">Team Members:</span>
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-extrabold text-slate-800 border border-line shadow-2xs">
+                  <span className="font-mono text-[10px] font-black text-brand bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">ID: 4195</span> Kaveesha Adithya
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 font-extrabold text-slate-800 border border-line shadow-2xs">
+                  <span className="font-mono text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">ID: 4197</span> Raminthi Nevanja
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   )

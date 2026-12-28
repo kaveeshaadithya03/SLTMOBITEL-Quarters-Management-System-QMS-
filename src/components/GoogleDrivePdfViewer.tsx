@@ -15,7 +15,7 @@ export const defaultDrivePdfs: PdfDocument[] = [
     id: 'brd-slt-qms',
     title: 'BRD SLT Quarters System.pdf',
     category: 'BRD & System',
-    driveUrl: 'https://drive.google.com/file/d/1A_BRD_SLT_Quarters_System_DemoDocID/view?usp=sharing',
+    driveUrl: 'https://drive.google.com/file/d/1JOc4iYAzM9Syk8q6Z5Ejq4wHzOG7Ei88/view?usp=sharing',
     description: 'Official Business Requirement Document for SLT Quarters Management System detailing allocation, occupancy, rental deduction, and 6-stage workflow.',
     portalTarget: 'Both'
   },
@@ -23,32 +23,8 @@ export const defaultDrivePdfs: PdfDocument[] = [
     id: 'ud-discussion-qms',
     title: 'SLT Quarters Management System UD Discussion Questions.pdf',
     category: 'BRD & System',
-    driveUrl: 'https://drive.google.com/file/d/1B_UD_Discussion_Questions_DemoDocID/view?usp=sharing',
+    driveUrl: 'https://drive.google.com/file/d/1qG1zyVLfevlTG5am69Nz8b6luPNtzhCK/view?usp=sharing',
     description: 'User Discussion Questions & Policy Directives including 5%, 10%, and 12% rental rules and mandatory Chief Approval hierarchy.',
-    portalTarget: 'Admin'
-  },
-  {
-    id: 'emp-accommodation-manual',
-    title: 'SLT Employee Quarters Application & Eligibility Manual 2025.pdf',
-    category: 'Employee Guide',
-    driveUrl: 'https://drive.google.com/file/d/1C_Employee_Quarters_Guide_DemoDocID/view?usp=sharing',
-    description: 'Step-by-step guide for employees to apply for quarters, submit supporting documents, track waiting lists, and view salary deduction statements.',
-    portalTarget: 'Employee'
-  },
-  {
-    id: 'admin-governance-sop',
-    title: 'SLT Estates & RTOM Quarters Administration SOP.pdf',
-    category: 'Admin Guide',
-    driveUrl: 'https://drive.google.com/file/d/1D_Admin_Quarters_SOP_DemoDocID/view?usp=sharing',
-    description: 'Standard Operating Procedure for RTOM Officers, DGM ER & IR, and Chief Officers for property registration, inspection, allocation, and handover.',
-    portalTarget: 'Admin'
-  },
-  {
-    id: 'rental-deduction-policy',
-    title: 'SLT Payroll Rental Deduction & Financial Reconciliation Policy.pdf',
-    category: 'Rental & Financial',
-    driveUrl: 'https://drive.google.com/file/d/1E_Rental_Payroll_Policy_DemoDocID/view?usp=sharing',
-    description: 'Executive & Non-Executive payroll rental deduction percentages (5% Non-Popular, 10% Standard, 12% Joint Spouse) and SAP/ERP integration rules.',
     portalTarget: 'Both'
   }
 ]

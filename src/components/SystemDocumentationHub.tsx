@@ -1,523 +1,1383 @@
-import React, { useState } from 'react'
-import { BookOpen, Layers, ShieldCheck, Database, Cpu, CheckCircle2, FileText, ArrowRight, GitFork, Server, Workflow, ChevronRight, Download, Printer, Search, Sparkles } from 'lucide-react'
 
-export function SystemDocumentationHub() {
-  const [activeChapter, setActiveChapter] = useState('chap1')
-  const [activeDiagram, setActiveDiagram] = useState('usecase')
-  const [searchQuery, setSearchQuery] = useState('')
+import React, { useMemo, useState } from "react";
+import {
+  Search, Menu, X, Printer, BookOpen, LayoutDashboard,
+  ClipboardList, ShieldCheck, Workflow, Database, Users,
+  Network, FileText, ChevronRight, CheckCircle2, Clock,
+  Building2, Map, Bell, Settings, BarChart3, Lock,
+  GitBranch, Monitor, CircleHelp, Download, ArrowRight,
+  SearchCheck, ListChecks, Layers, BriefcaseBusiness
+} from "lucide-react";
 
-  const chapters = [
-    { id: 'chap1', name: 'Chapter 01: Introduction', icon: BookOpen },
-    { id: 'chap2', name: 'Chapter 02: Requirement Analysis', icon: Layers },
-    { id: 'chap3', name: 'Chapter 03: System Design & Diagrams', icon: GitFork },
-    { id: 'chap4', name: 'Chapter 04: Database Design (ERD)', icon: Database },
-    { id: 'chap5', name: 'Chapter 05: System Implementation', icon: Cpu },
-    { id: 'chap6', name: 'Chapter 06: System Testing & QA', icon: CheckCircle2 },
-    { id: 'chap7', name: 'Chapter 07: Conclusion & Release Strategy', icon: Server },
-  ]
+/* =========================================================
+   SLTMOBITEL QUARTERS MANAGEMENT SYSTEM
+   SYSTEM DOCUMENTATION HUB
+   ========================================================= */
 
-  const diagramList = [
-    { id: 'usecase', title: '1. Use Case Diagram' },
-    { id: 'class', title: '2. Class Diagram' },
-    { id: 'sequence', title: '3. Sequence Diagram' },
-    { id: 'activity', title: '4. Activity Diagram' },
-    { id: 'state', title: '5. State Diagram' },
-    { id: 'erd', title: '6. ER Diagram (Database)' },
-    { id: 'dfd0', title: '7. DFD Level 0 (Context)' },
-    { id: 'dfd1', title: '8. DFD Level 1' },
-    { id: 'architecture', title: '9. System Architecture Diagram' },
-    { id: 'deployment', title: '10. Deployment Diagram' },
-    { id: 'approval-flow', title: '11. Application Approval Workflow' },
-    { id: 'allocation-flow', title: '12. Quarter Registration & Allocation' },
-  ]
+type Chapter = {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ElementType;
+  content: React.ReactNode;
+};
+
+const colors = {
+  navy: "#092C50",
+  blue: "#0877B9",
+  green: "#00A878",
+  pale: "#EAF5FA",
+};
+
+function SectionTitle({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="mb-7">
+      <div className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#008B76]">
+        {eyebrow}
+      </div>
+      <h2 className="text-2xl font-extrabold tracking-tight text-[#092C50] md:text-3xl">
+        {title}
+      </h2>
+      <p className="mt-2 max-w-4xl text-sm leading-7 text-slate-600">
+        {description}
+      </p>
+    </div>
+  );
+}
+
+function InfoCard({
+  icon: Icon,
+  title,
+  children,
+  color = "blue",
+}: {
+  icon: React.ElementType;
+  title: string;
+  children: React.ReactNode;
+  color?: "blue" | "green" | "purple" | "orange";
+}) {
+  const styles = {
+    blue: "bg-blue-50 text-blue-700 border-blue-100",
+    green: "bg-emerald-50 text-emerald-700 border-emerald-100",
+    purple: "bg-purple-50 text-purple-700 border-purple-100",
+    orange: "bg-orange-50 text-orange-700 border-orange-100",
+  };
 
   return (
-    <div className="space-y-6 font-sans">
-      {/* Top Banner */}
-      <div className="rounded-3xl border border-line bg-gradient-to-r from-[#062447] via-[#073b70] to-[#044230] p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="blueprint absolute inset-0 pointer-events-none opacity-20" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-black text-blue-200 border border-blue-400/30">
-              <Sparkles size={14} className="text-[#5ce09b]" />
-              Official SLTMOBITEL Enterprise Specification
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight">SLT Quarters Management System (QMS)</h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 font-medium max-w-3xl">
-              Complete Technical Documentation, Requirement Analysis, Database Design, UML Diagrams & Deployment Strategy.
-            </p>
-          </div>
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl border ${styles[color]}`}>
+        <Icon size={19} />
+      </div>
+      <h3 className="mb-2 font-bold text-[#092C50]">{title}</h3>
+      <div className="text-sm leading-6 text-slate-600">{children}</div>
+    </div>
+  );
+}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition-all cursor-pointer border border-white/20"
-            >
-              <Printer size={15} /> Print Full Documentation
-            </button>
+function DataTable({
+  headers,
+  rows,
+}: {
+  headers: string[];
+  rows: (string | React.ReactNode)[][];
+}) {
+  return (
+    <div className="my-5 overflow-x-auto rounded-xl border border-slate-200">
+      <table className="w-full min-w-[650px] border-collapse text-left text-sm">
+        <thead className="bg-[#092C50] text-white">
+          <tr>
+            {headers.map((header) => (
+              <th key={header} className="px-4 py-3 font-semibold">
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index} className="border-t border-slate-100 even:bg-slate-50">
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex} className="px-4 py-3 align-top leading-6 text-slate-600">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function FlowNode({
+  title,
+  detail,
+  color = "blue",
+}: {
+  title: string;
+  detail?: string;
+  color?: "blue" | "green" | "orange" | "purple";
+}) {
+  const style = {
+    blue: "border-blue-200 bg-blue-50 text-blue-900",
+    green: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    orange: "border-orange-200 bg-orange-50 text-orange-900",
+    purple: "border-purple-200 bg-purple-50 text-purple-900",
+  };
+
+  return (
+    <div className={`min-w-[145px] rounded-xl border p-3 text-center ${style[color]}`}>
+      <div className="text-sm font-bold">{title}</div>
+      {detail && <div className="mt-1 text-xs opacity-75">{detail}</div>}
+    </div>
+  );
+}
+
+function ApprovalDiagram() {
+  const stages = [
+    ["Application Lodgement", "Employee submits application"],
+    ["HR Verification", "Eligibility and employee details"],
+    ["Regional Review", "RTOM review"],
+    ["DGM – ER & IR Review", "Management review"],
+    ["Chief Approval", "Mandatory approval stage"],
+    ["Allocation & Agreement", "Unit allocation and agreement"],
+  ];
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <h3 className="font-bold text-[#092C50]">Quarters Application Approval Workflow</h3>
+          <p className="mt-1 text-xs text-slate-500">Illustrative workflow for documentation</p>
+        </div>
+        <Workflow className="text-[#008B76]" />
+      </div>
+      <div className="space-y-2">
+        {stages.map((stage, index) => (
+          <React.Fragment key={stage[0]}>
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#092C50] text-xs font-bold text-white">
+                {index + 1}
+              </div>
+              <div className={`flex-1 rounded-xl border p-3 ${index === 4 ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-slate-50"}`}>
+                <div className="text-sm font-bold text-[#092C50]">{stage[0]}</div>
+                <div className="mt-1 text-xs text-slate-500">{stage[1]}</div>
+              </div>
+              {index === 4 && (
+                <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
+                  Mandatory
+                </span>
+              )}
+            </div>
+            {index !== stages.length - 1 && (
+              <div className="ml-[15px] h-4 border-l-2 border-dashed border-slate-300" />
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+      <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+        Note: This is a proposed documentation sequence based on the available
+        project requirements. Confirm the final approval order and responsible
+        authorities against the approved SLT authority matrix.
+      </p>
+    </div>
+  );
+}
+
+function ArchitectureDiagram() {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <h3 className="mb-1 font-bold text-[#092C50]">High-Level System Architecture</h3>
+      <p className="mb-5 text-xs text-slate-500">Conceptual architecture diagram</p>
+      <div className="grid gap-3 md:grid-cols-3">
+        <FlowNode title="Employee Portal" detail="Applications • Quarters • Profile" color="green" />
+        <FlowNode title="Admin Portal" detail="Management • Approvals • Reports" />
+        <FlowNode title="Management Users" detail="HR • RTOM • Approvers" color="purple" />
+      </div>
+      <div className="my-4 flex justify-center">
+        <div className="rounded-full bg-slate-100 px-5 py-2 text-xs font-bold text-slate-600">
+          Secure Web Access
+        </div>
+      </div>
+      <div className="flex justify-center">
+        <div className="h-5 border-l-2 border-dashed border-slate-400" />
+      </div>
+      <div className="rounded-xl border-2 border-[#0877B9] bg-blue-50 p-4 text-center">
+        <Network className="mx-auto mb-2 text-[#0877B9]" />
+        <div className="font-bold text-[#092C50]">Application / Business Logic Layer</div>
+        <div className="mt-1 text-xs text-slate-600">
+          Authentication • Eligibility • Workflow • Allocation • Notifications
+        </div>
+      </div>
+      <div className="flex justify-center">
+        <div className="h-5 border-l-2 border-dashed border-slate-400" />
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        <FlowNode title="Database" detail="Employees • Quarters • Applications" color="purple" />
+        <FlowNode title="Document Storage" detail="Agreements • Supporting files" color="orange" />
+        <FlowNode title="External Services" detail="Email • Payroll integration" color="green" />
+      </div>
+      <p className="mt-4 text-xs leading-5 text-slate-500">
+        The diagram describes the intended logical structure. Actual technologies,
+        deployment components and integration endpoints should be documented
+        according to the implemented system.
+      </p>
+    </div>
+  );
+}
+
+function RoleDiagram() {
+  const roles = [
+    ["Employee", "Submit and track applications"],
+    ["HR / ER & IR", "Verify employee eligibility"],
+    ["Regional Officer / RTOM", "Regional review and coordination"],
+    ["DGM – ER & IR", "Management review"],
+    ["Chief Officer", "Mandatory approval stage"],
+    ["Finance / Payroll", "Rental deduction and reconciliation"],
+    ["System Administrator", "System configuration and access"],
+  ];
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <h3 className="mb-4 font-bold text-[#092C50]">Role and Responsibility Overview</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {roles.map(([role, responsibility], index) => (
+          <div key={role} className="flex gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#092C50] text-xs font-bold text-white">
+              {index + 1}
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#092C50]">{role}</div>
+              <div className="mt-1 text-xs leading-5 text-slate-500">{responsibility}</div>
+            </div>
           </div>
+        ))}
+      </div>
+      <p className="mt-4 text-xs leading-5 text-slate-500">
+        Role permissions and approval authority must be finalized using the
+        organization's approved responsibility and delegation matrix.
+      </p>
+    </div>
+  );
+}
+
+function QuartersLifecycleDiagram() {
+  const steps = [
+    "Quarter Registration",
+    "Inspection & Verification",
+    "Availability Update",
+    "Employee Application",
+    "Approval Process",
+    "Allocation & Handover",
+    "Occupancy Monitoring",
+    "Vacating & Reinspection",
+  ];
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <h3 className="mb-4 font-bold text-[#092C50]">Quarters Lifecycle</h3>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, index) => (
+          <div key={step} className="relative rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mb-2 text-xs font-bold text-[#008B76]">STEP {index + 1}</div>
+            <div className="text-sm font-bold text-[#092C50]">{step}</div>
+            {index < steps.length - 1 && (
+              <ArrowRight className="absolute -right-3 top-1/2 z-10 hidden -translate-y-1/2 text-[#0877B9] lg:block" size={18} />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+   FUNCTIONAL REQUIREMENTS
+   ========================================================= */
+
+const functionalRequirements = [
+  {
+    id: "FR-001",
+    module: "User Authentication",
+    requirement: "The system shall allow authorized users to sign in using valid credentials.",
+    actor: "Employee / Admin",
+    priority: "High",
+    acceptance: "Valid credentials allow access. Invalid credentials display an appropriate error.",
+  },
+  {
+    id: "FR-002",
+    module: "Role-Based Access",
+    requirement: "The system shall provide access to features according to the user's assigned role and permissions.",
+    actor: "System Administrator",
+    priority: "High",
+    acceptance: "Users can access only the modules permitted for their role.",
+  },
+  {
+    id: "FR-003",
+    module: "Employee Profile",
+    requirement: "The system shall allow employees to view their registered profile and relevant employment information.",
+    actor: "Employee",
+    priority: "High",
+    acceptance: "The employee can view their own profile information.",
+  },
+  {
+    id: "FR-004",
+    module: "Quarters Inventory",
+    requirement: "The system shall allow authorized administrators to register and maintain quarters and unit details.",
+    actor: "Admin",
+    priority: "High",
+    acceptance: "Authorized users can create, view and update quarter records.",
+  },
+  {
+    id: "FR-005",
+    module: "Quarters Availability",
+    requirement: "The system shall display quarters according to their recorded availability and operational status.",
+    actor: "Employee / Admin",
+    priority: "High",
+    acceptance: "Available, Occupied, Reserved, Under Maintenance and Unfit statuses are distinguishable.",
+  },
+  {
+    id: "FR-006",
+    module: "Quarters Discovery",
+    requirement: "The system shall allow employees to search and explore quarters using available search and filter options.",
+    actor: "Employee",
+    priority: "Medium",
+    acceptance: "Search and filters return matching quarter records.",
+  },
+  {
+    id: "FR-007",
+    module: "Application Submission",
+    requirement: "The system shall allow eligible employees to submit a quarters application with required information.",
+    actor: "Employee",
+    priority: "High",
+    acceptance: "A successfully submitted application receives a reference and status.",
+  },
+  {
+    id: "FR-008",
+    module: "Application Tracking",
+    requirement: "The system shall allow employees to view the current status and progress of their submitted applications.",
+    actor: "Employee",
+    priority: "High",
+    acceptance: "The employee can view the latest recorded application status.",
+  },
+  {
+    id: "FR-009",
+    module: "HR Verification",
+    requirement: "The system shall allow authorized HR personnel to review employee information and application eligibility.",
+    actor: "HR / ER & IR",
+    priority: "High",
+    acceptance: "The reviewer can record a verification decision and remarks.",
+  },
+  {
+    id: "FR-010",
+    module: "Regional Review",
+    requirement: "The system shall support regional review of applications assigned to the relevant region.",
+    actor: "Regional Officer / RTOM",
+    priority: "High",
+    acceptance: "Authorized regional reviewers can view and process assigned applications.",
+  },
+  {
+    id: "FR-011",
+    module: "Management Review",
+    requirement: "The system shall support the designated management review stages in the approval workflow.",
+    actor: "DGM – ER & IR",
+    priority: "High",
+    acceptance: "The assigned reviewer can record a decision and comments.",
+  },
+  {
+    id: "FR-012",
+    module: "Chief Approval",
+    requirement: "The system shall include the mandatory Chief approval stage before final allocation.",
+    actor: "Chief Officer / Authorized Chief",
+    priority: "High",
+    acceptance: "The application cannot proceed to final allocation without the required Chief approval.",
+  },
+  {
+    id: "FR-013",
+    module: "Quarters Allocation",
+    requirement: "The system shall allow authorized officers to allocate an available quarter after the required approvals.",
+    actor: "Authorized Admin",
+    priority: "High",
+    acceptance: "Allocation is recorded against the approved employee and quarter.",
+  },
+  {
+    id: "FR-014",
+    module: "Agreement Management",
+    requirement: "The system shall maintain relevant agreement information associated with a quarters allocation.",
+    actor: "Admin / HR",
+    priority: "Medium",
+    acceptance: "Authorized users can view and maintain agreement records.",
+  },
+  {
+    id: "FR-015",
+    module: "Inspection Management",
+    requirement: "The system shall support recording inspection information and the condition of quarters.",
+    actor: "Inspection Officer",
+    priority: "Medium",
+    acceptance: "Inspection details and identified issues are stored against the relevant unit.",
+  },
+  {
+    id: "FR-016",
+    module: "Maintenance Management",
+    requirement: "The system shall allow authorized users to record and monitor maintenance requests.",
+    actor: "Employee / Admin",
+    priority: "Medium",
+    acceptance: "Requests can be created, assigned and updated with a progress status.",
+  },
+  {
+    id: "FR-017",
+    module: "Rental Management",
+    requirement: "The system shall maintain rental-related information for allocated quarters.",
+    actor: "Finance / Authorized Admin",
+    priority: "High",
+    acceptance: "Rental details are linked to the relevant allocation and employee record.",
+  },
+  {
+    id: "FR-018",
+    module: "Payroll Deduction",
+    requirement: "The system shall support recording and reviewing rental deduction information.",
+    actor: "Finance / Payroll",
+    priority: "High",
+    acceptance: "Authorized finance users can review deduction records and their status.",
+  },
+  {
+    id: "FR-019",
+    module: "Notifications",
+    requirement: "The system shall display relevant notifications about application updates and other recorded events.",
+    actor: "Employee / Admin",
+    priority: "Medium",
+    acceptance: "Relevant users can view notifications associated with their account or role.",
+  },
+  {
+    id: "FR-020",
+    module: "Reports and Analytics",
+    requirement: "The system shall provide authorized users with reports based on available quarters and application records.",
+    actor: "Admin / Management",
+    priority: "Medium",
+    acceptance: "Authorized users can filter and view relevant summary information.",
+  },
+  {
+    id: "FR-021",
+    module: "Audit Trail",
+    requirement: "The system shall maintain records of relevant user activities and important changes.",
+    actor: "Admin / Auditor",
+    priority: "High",
+    acceptance: "Authorized reviewers can inspect recorded activity history.",
+  },
+  {
+    id: "FR-022",
+    module: "Document Management",
+    requirement: "The system shall support storing and retrieving relevant quarters-related documents.",
+    actor: "Employee / Admin",
+    priority: "Medium",
+    acceptance: "Authorized users can view documents permitted by their access rights.",
+  },
+];
+
+function FunctionalRequirements() {
+  const [query, setQuery] = useState("");
+  const [moduleFilter, setModuleFilter] = useState("All Modules");
+  const [priorityFilter, setPriorityFilter] = useState("All Priorities");
+
+  const modules = ["All Modules", ...Array.from(new Set(functionalRequirements.map((r) => r.module)))];
+
+  const filtered = functionalRequirements.filter((item) => {
+    const text = `${item.id} ${item.module} ${item.requirement} ${item.actor} ${item.acceptance}`.toLowerCase();
+    const matchesQuery = text.includes(query.toLowerCase());
+    const matchesModule = moduleFilter === "All Modules" || item.module === moduleFilter;
+    const matchesPriority = priorityFilter === "All Priorities" || item.priority === priorityFilter;
+    return matchesQuery && matchesModule && matchesPriority;
+  });
+
+  return (
+    <div>
+      <SectionTitle
+        eyebrow="Chapter 04"
+        title="Functional Requirements"
+        description="This chapter describes the functions that the SLTMOBITEL Quarters Management System is expected to provide to employees, administrators and authorized management users."
+      />
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <InfoCard icon={ClipboardList} title="Total Requirements" color="blue">
+          <div className="text-2xl font-extrabold text-[#092C50]">{functionalRequirements.length}</div>
+          <p>Documented functional requirement entries.</p>
+        </InfoCard>
+        <InfoCard icon={ShieldCheck} title="High Priority" color="green">
+          <div className="text-2xl font-extrabold text-[#092C50]">
+            {functionalRequirements.filter((r) => r.priority === "High").length}
+          </div>
+          <p>Requirements marked as high priority in this draft.</p>
+        </InfoCard>
+        <InfoCard icon={Layers} title="System Modules" color="purple">
+          <div className="text-2xl font-extrabold text-[#092C50]">{modules.length - 1}</div>
+          <p>Functional areas represented in this list.</p>
+        </InfoCard>
+      </div>
+
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="relative md:col-span-1">
+            <Search className="absolute left-3 top-3 text-slate-400" size={17} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search requirements..."
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-[#0877B9] focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+          <select
+            value={moduleFilter}
+            onChange={(e) => setModuleFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0877B9]"
+          >
+            {modules.map((module) => <option key={module}>{module}</option>)}
+          </select>
+          <select
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#0877B9]"
+          >
+            {["All Priorities", "High", "Medium", "Low"].map((priority) => (
+              <option key={priority}>{priority}</option>
+            ))}
+          </select>
+        </div>
+        <div className="mt-3 text-xs text-slate-500">
+          Showing <strong>{filtered.length}</strong> of {functionalRequirements.length} requirements
         </div>
       </div>
 
-      {/* Main Chapter Navigation Tabs */}
-      <div className="flex overflow-x-auto gap-2 border-b border-line pb-2 scrollbar-none">
-        {chapters.map(ch => {
-          const Icon = ch.icon
-          const isSelected = activeChapter === ch.id
-          return (
+      <div className="space-y-3">
+        {filtered.map((item) => (
+          <div key={item.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-[#092C50] px-2.5 py-1 text-xs font-bold text-white">
+                  {item.id}
+                </span>
+                <span className="text-sm font-bold text-[#092C50]">{item.module}</span>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                item.priority === "High"
+                  ? "bg-rose-50 text-rose-700"
+                  : item.priority === "Medium"
+                  ? "bg-amber-50 text-amber-700"
+                  : "bg-slate-100 text-slate-600"
+              }`}>
+                {item.priority} Priority
+              </span>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-slate-700">{item.requirement}</p>
+            <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 md:grid-cols-2">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Primary Actor</div>
+                <div className="mt-1 text-sm text-slate-600">{item.actor}</div>
+              </div>
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Acceptance Criteria</div>
+                <div className="mt-1 text-sm text-slate-600">{item.acceptance}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+            <SearchCheck className="mx-auto mb-3 text-slate-400" size={30} />
+            <div className="font-bold text-[#092C50]">No requirements found</div>
+            <p className="mt-1 text-sm text-slate-500">Change the search text or filters.</p>
             <button
-              key={ch.id}
-              onClick={() => setActiveChapter(ch.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black whitespace-nowrap transition-all cursor-pointer border ${
-                isSelected
-                  ? 'bg-[#073b70] text-white border-[#073b70] shadow-md'
-                  : 'bg-white text-slate-700 border-line hover:border-blue-300 hover:bg-blue-50/50'
-              }`}
+              onClick={() => {
+                setQuery("");
+                setModuleFilter("All Modules");
+                setPriorityFilter("All Priorities");
+              }}
+              className="mt-3 rounded-lg bg-[#092C50] px-4 py-2 text-xs font-bold text-white"
             >
-              <Icon size={16} className={isSelected ? 'text-[#5ce09b]' : 'text-[#0066b3]'} />
-              {ch.name}
+              Clear Filters
             </button>
-          )
-        })}
+          </div>
+        )}
       </div>
 
-      {/* CHAPTER CONTENT VIEWS */}
-      <div className="rounded-3xl border border-line bg-white p-6 shadow-sm space-y-6">
-        {/* CHAPTER 1: INTRODUCTION */}
-        {activeChapter === 'chap1' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 1.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 01 – Introduction</h2>
-              <p className="text-xs text-muted font-medium mt-1">Project Background, Context, Existing System Drawbacks, Proposed System & Project Scope.</p>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div className="space-y-3 rounded-2xl bg-canvas p-5 border border-line">
-                <h3 className="text-sm font-extrabold text-[#073b70] flex items-center gap-2">
-                  <BookOpen size={18} className="text-brand" /> 1.1 Project Background
-                </h3>
-                <p className="text-xs leading-relaxed font-medium text-slate-700">
-                  Sri Lanka Telecom PLC (SLTMOBITEL) owns and manages staff quarters across all 25 districts in Sri Lanka to accommodate telecom engineers, RTOM regional staff, administrative officers, and operational personnel. Previously, quarter allocations were handled using fragmented manual ledgers and district Excel spreadsheets.
-                </p>
-              </div>
-
-              <div className="space-y-3 rounded-2xl bg-canvas p-5 border border-line">
-                <h3 className="text-sm font-extrabold text-[#073b70] flex items-center gap-2">
-                  <ShieldCheck size={18} className="text-brand" /> 1.2 Introduction to SLT QMS
-                </h3>
-                <p className="text-xs leading-relaxed font-medium text-slate-700">
-                  The <strong>SLT Quarters Management System (QMS)</strong> is an enterprise web application designed to centralize quarters discovery, employee application workflows, 6-stage mandatory Chief approval chains, lease agreements, handover inspections, and monthly salary rental deductions (5%, 10%, 12%).
-                </p>
-              </div>
-            </div>
-
-            {/* Existing System Problems */}
-            <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5 space-y-3">
-              <h3 className="text-sm font-black text-red-900 flex items-center gap-2">
-                ⚠️ 1.3 Key Problems in Existing System (BRD Executive Summary)
-              </h3>
-              <div className="grid gap-3 sm:grid-cols-3 text-xs font-medium text-red-950">
-                <div className="p-3 bg-white rounded-xl border border-red-200 shadow-2xs">
-                  <strong className="block text-red-900 font-extrabold">Excel Data Fragmentation</strong>
-                  Quarters records were scattered across multiple RTOM regional offices in unstructured spreadsheets.
-                </div>
-                <div className="p-3 bg-white rounded-xl border border-red-200 shadow-2xs">
-                  <strong className="block text-red-900 font-extrabold">Manual Waiting Lists</strong>
-                  Application priority & seniority positions were tracked manually with potential delay & lack of auditability.
-                </div>
-                <div className="p-3 bg-white rounded-xl border border-red-200 shadow-2xs">
-                  <strong className="block text-red-900 font-extrabold">Payroll Reconciliation Gap</strong>
-                  Rental deductions (5% Non-Popular, 10% Standard, 12% Joint) were manually input to payroll with error risk.
-                </div>
-              </div>
-            </div>
-
-            {/* Scope & Limitations */}
-            <div className="grid gap-4 sm:grid-cols-2 text-xs font-medium">
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2 text-emerald-950">
-                <strong className="block font-black text-emerald-900 text-sm">✅ 1.4 Project Scope</strong>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Islandwide coverage for all 25 districts & RTOM regions.</li>
-                  <li>Employee Self-Service accommodation discovery & application.</li>
-                  <li>6-stage mandatory Chief Approval workflow.</li>
-                  <li>Automated offer letters, lease agreements & handover inspections.</li>
-                  <li>Calculated 5%, 10%, 12% monthly payroll deduction statements.</li>
-                </ul>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2 text-amber-950">
-                <strong className="block font-black text-amber-900 text-sm">📌 1.5 System Boundaries & Assumptions</strong>
-                <ul className="list-disc list-inside space-y-1">
-                  <li>Applies exclusively to SLT-owned staff quarters.</li>
-                  <li>Requires mandatory Chief Approval for all allocations (cannot be bypassed).</li>
-                  <li>Integrates with SLT Corporate SSO for authentication.</li>
-                </ul>
-              </div>
-            </div>
+      <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <div className="flex gap-2">
+          <CircleHelp className="shrink-0 text-amber-700" size={18} />
+          <div>
+            <div className="text-sm font-bold text-amber-900">Requirement validation note</div>
+            <p className="mt-1 text-xs leading-5 text-amber-800">
+              These entries are a structured draft for the documentation hub.
+              Confirm each requirement against the approved BRD, discussion
+              decisions and actual implemented features before treating this
+              list as the final approved requirements baseline.
+            </p>
           </div>
-        )}
-
-        {/* CHAPTER 2: REQUIREMENT ANALYSIS */}
-        {activeChapter === 'chap2' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 2.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 02 – Requirement Analysis</h2>
-              <p className="text-xs text-muted font-medium mt-1">Stakeholder Roles, 24 Functional Modules, Non-Functional Requirements & Business Rules.</p>
-            </div>
-
-            {/* Stakeholder Matrix Table */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-extrabold text-[#073b70]">2.1 Stakeholders & User Roles Matrix</h3>
-              <div className="overflow-x-auto rounded-xl border border-line">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#073b70] text-white">
-                    <tr>
-                      <th className="p-3 font-extrabold">Role</th>
-                      <th className="p-3 font-extrabold">Key Operational Responsibilities</th>
-                      <th className="p-3 font-extrabold">Approval Boundary</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    <tr className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-brand">System Administrator</td>
-                      <td className="p-3">User access, role permissions, system configuration.</td>
-                      <td className="p-3 font-semibold">Full System Access</td>
-                    </tr>
-                    <tr className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-brand">Employee</td>
-                      <td className="p-3">Quarters discovery, application submission, waiting list tracking.</td>
-                      <td className="p-3 font-semibold">Self-Service Portal</td>
-                    </tr>
-                    <tr className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-brand">RTOM Regional Officer</td>
-                      <td className="p-3">Regional property inventory, physical walkthrough inspection, verification.</td>
-                      <td className="p-3 font-semibold">Stage 3 Regional Approval</td>
-                    </tr>
-                    <tr className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-brand">DGM – ER & IR</td>
-                      <td className="p-3">Business logic review, eligibility verification, priority scoring.</td>
-                      <td className="p-3 font-semibold">Stage 4 DGM Approval</td>
-                    </tr>
-                    <tr className="hover:bg-slate-50 bg-amber-50/50">
-                      <td className="p-3 font-black text-amber-900">Chief Officer / COO</td>
-                      <td className="p-3 font-bold text-amber-950">Mandatory final approval for quarters allocation (Non-bypassable).</td>
-                      <td className="p-3 font-black text-amber-900">Stage 5 Mandatory Chief Approval</td>
-                    </tr>
-                    <tr className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-brand">Finance & Payroll</td>
-                      <td className="p-3">Monthly rental deduction ledger processing & reconciliation.</td>
-                      <td className="p-3 font-semibold">Payroll Posting Access</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Rental Deduction Business Rules */}
-            <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 space-y-3">
-              <h3 className="text-sm font-black text-[#073b70]">2.2 Rental Calculation Business Rules (BRD Policies)</h3>
-              <div className="grid gap-3 sm:grid-cols-3 text-xs">
-                <div className="p-3 bg-white rounded-xl border border-blue-200 shadow-2xs space-y-1">
-                  <div className="flex justify-between font-black text-[#073b70]">
-                    <span>Non-Popular Regional Area</span>
-                    <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border">5% Deduction</span>
-                  </div>
-                  <p className="text-muted font-medium">Applied for designated non-popular regional workstations as per SLT HR circular.</p>
-                </div>
-
-                <div className="p-3 bg-white rounded-xl border border-blue-200 shadow-2xs space-y-1">
-                  <div className="flex justify-between font-black text-[#073b70]">
-                    <span>Standard Official Residence</span>
-                    <span className="text-brand bg-blue-50 px-2 py-0.5 rounded border">10% Deduction</span>
-                  </div>
-                  <p className="text-muted font-medium">Standard baseline monthly rental deduction percentage from basic salary.</p>
-                </div>
-
-                <div className="p-3 bg-white rounded-xl border border-blue-200 shadow-2xs space-y-1">
-                  <div className="flex justify-between font-black text-[#073b70]">
-                    <span>Joint Spouse Accommodation</span>
-                    <span className="text-amber-800 bg-amber-50 px-2 py-0.5 rounded border">12% Deduction</span>
-                  </div>
-                  <p className="text-muted font-medium">Combined rate when both husband & wife are SLT employees residing together.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CHAPTER 3: SYSTEM DESIGN & DIAGRAMS */}
-        {activeChapter === 'chap3' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="text-xs font-black uppercase text-brand tracking-widest">Section 3.0</span>
-                <h2 className="text-2xl font-black text-[#073b70]">Chapter 03 – System Design & Diagrams</h2>
-                <p className="text-xs text-muted font-medium mt-1">UML Diagrams, Architecture, ERD, Data Flow Diagrams & Process Workflows.</p>
-              </div>
-
-              {/* Diagram Selector Dropdown */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-600">Select Diagram:</span>
-                <select
-                  value={activeDiagram}
-                  onChange={e => setActiveDiagram(e.target.value)}
-                  className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs font-bold text-[#073b70] focus:outline-brand"
-                >
-                  {diagramList.map(d => (
-                    <option key={d.id} value={d.id}>{d.title}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Diagram Display Panel */}
-            <div className="rounded-2xl border border-line bg-slate-900 p-6 text-white space-y-4 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-700 pb-3 text-xs">
-                <span className="font-extrabold text-[#5ce09b] flex items-center gap-2">
-                  <GitFork size={16} /> {diagramList.find(d => d.id === activeDiagram)?.title}
-                </span>
-                <span className="text-slate-400 font-mono text-[11px]">SLT QMS Technical Spec v2.4</span>
-              </div>
-
-              {/* Diagram Render Container */}
-              <div className="rounded-xl border border-slate-700 bg-slate-950/90 p-6 font-mono text-xs overflow-x-auto min-h-[380px] grid place-items-center">
-                {activeDiagram === 'usecase' && (
-                  <div className="w-full space-y-4 text-center">
-                    <strong className="block text-blue-300 text-sm">=== USE CASE DIAGRAM ===</strong>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left font-sans">
-                      <div className="p-4 rounded-xl border border-blue-500/40 bg-blue-950/60 space-y-2">
-                        <span className="font-extrabold text-blue-300 block">👤 Employee Actor</span>
-                        <ul className="text-xs text-blue-100 space-y-1 list-disc list-inside">
-                          <li>Browse Staff Quarters</li>
-                          <li>Submit Accommodation Request</li>
-                          <li>Track Application Status</li>
-                          <li>Book Physical Walkthrough</li>
-                          <li>View Deduction Statements</li>
-                        </ul>
-                      </div>
-                      <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/60 space-y-2">
-                        <span className="font-extrabold text-emerald-300 block">🏢 RTOM & Admin Actor</span>
-                        <ul className="text-xs text-emerald-100 space-y-1 list-disc list-inside">
-                          <li>Register New Quarter & Unit</li>
-                          <li>Inspect Physical Condition</li>
-                          <li>Stage 3 Regional Verification</li>
-                          <li>Manage Available Inventory</li>
-                        </ul>
-                      </div>
-                      <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-950/60 space-y-2">
-                        <span className="font-extrabold text-amber-300 block">⭐ Chief Officer Actor</span>
-                        <ul className="text-xs text-amber-100 space-y-1 list-disc list-inside">
-                          <li>Stage 5 Mandatory Chief Approval</li>
-                          <li>Override Allocation Priority</li>
-                          <li>Sign Off Lease Agreement</li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeDiagram === 'class' && (
-                  <div className="w-full space-y-4 text-center">
-                    <strong className="block text-emerald-300 text-sm">=== CLASS DIAGRAM ===</strong>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left font-mono text-[11px]">
-                      <div className="p-3 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-blue-300 block border-b border-slate-700 pb-1">class Property</b>
-                        <p className="text-slate-300 mt-1">+ id: String<br/>+ name: String<br/>+ region: String<br/>+ category: String<br/>+ units: List&lt;Unit&gt;</p>
-                      </div>
-                      <div className="p-3 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-emerald-300 block border-b border-slate-700 pb-1">class Application</b>
-                        <p className="text-slate-300 mt-1">+ id: String<br/>+ employeeId: String<br/>+ status: StatusEnum<br/>+ currentStage: String<br/>+ submitDate: Date</p>
-                      </div>
-                      <div className="p-3 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-amber-300 block border-b border-slate-700 pb-1">class DeductionLedger</b>
-                        <p className="text-slate-300 mt-1">+ id: String<br/>+ empId: String<br/>+ basicSalary: Double<br/>+ ratePct: Double (5/10/12)<br/>+ netAmount: Double</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeDiagram === 'sequence' && (
-                  <div className="w-full space-y-3 text-left font-sans text-xs">
-                    <strong className="block text-purple-300 text-center text-sm">=== SEQUENCE DIAGRAM (Application Submission to Chief Approval) ===</strong>
-                    <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-950/40 space-y-2 font-mono text-[11px] text-purple-200">
-                      <p>Employee --&gt; Portal UI : Submit Application (QuarterID, Docs)</p>
-                      <p>Portal UI --&gt; Backend API : POST /api/applications</p>
-                      <p>Backend API --&gt; DB : Save Record (Status: Stage 1 Submitted)</p>
-                      <p>DB --&gt; RTOM Service : Trigger Stage 3 Regional Notification</p>
-                      <p>RTOM Officer --&gt; Admin UI : Verify Quarters Condition & Approve</p>
-                      <p>Admin UI --&gt; Backend API : Forward to DGM ER & IR Review (Stage 4)</p>
-                      <p>DGM Officer --&gt; Backend API : Forward to Mandatory Chief Approval (Stage 5)</p>
-                      <p>Chief Officer --&gt; System : Grant Mandatory Chief Approval</p>
-                      <p>System --&gt; Employee UI : Dispatch Offer Letter & Lease Agreement</p>
-                    </div>
-                  </div>
-                )}
-
-                {activeDiagram === 'erd' && (
-                  <div className="w-full space-y-4 text-center">
-                    <strong className="block text-[#5ce09b] text-sm">=== ENTITY-RELATIONSHIP DIAGRAM (ERD) ===</strong>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left font-mono text-[10px]">
-                      <div className="p-2.5 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-[#5ce09b] block">PROPERTY</b>
-                        <span>PK: property_id<br/>FK: rtom_id<br/>name, district, region, status</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-blue-300 block">ALLOCATABLE_UNIT</b>
-                        <span>PK: unit_id<br/>FK: property_id<br/>unit_code, rental_rate</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-amber-300 block">EMPLOYEE</b>
-                        <span>PK: service_no<br/>name, grade, basic_salary, designation</span>
-                      </div>
-                      <div className="p-2.5 rounded-lg border border-slate-700 bg-slate-900">
-                        <b className="text-purple-300 block">APPLICATION</b>
-                        <span>PK: app_id<br/>FK: service_no, unit_id<br/>stage, chief_approval</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {!['usecase', 'class', 'sequence', 'erd'].includes(activeDiagram) && (
-                  <div className="text-center space-y-2 p-6">
-                    <Workflow size={32} className="text-[#5ce09b] mx-auto animate-pulse" />
-                    <strong className="block text-sm text-white">{diagramList.find(d => d.id === activeDiagram)?.title} Flow Architecture</strong>
-                    <p className="text-xs text-slate-400 max-w-md font-sans">
-                      Interactive flow representation loaded for {activeDiagram}. System components communicate via HTTPS REST API & SAP ERP payroll Webhooks.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CHAPTER 4: DATABASE DESIGN */}
-        {activeChapter === 'chap4' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 4.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 04 – Database Design & Data Dictionary</h2>
-              <p className="text-xs text-muted font-medium mt-1">Database Schema, Primary/Foreign Key Relationships & Constraints.</p>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-sm font-extrabold text-[#073b70]">4.1 Core Data Dictionary Entities</h3>
-              <div className="grid gap-3 sm:grid-cols-3 text-xs">
-                <div className="p-3 bg-canvas rounded-xl border border-line space-y-1">
-                  <strong className="block text-[#073b70] font-black">Property Entity</strong>
-                  <p className="text-muted font-medium">Stores quarter names, district, region, category (A/B/C/D), total units, available count.</p>
-                </div>
-                <div className="p-3 bg-canvas rounded-xl border border-line space-y-1">
-                  <strong className="block text-[#073b70] font-black">Allocatable Unit Entity</strong>
-                  <p className="text-muted font-medium">Contains floor numbers, bedrooms, rental rate tier (5%, 10%, 12%), and occupancy status.</p>
-                </div>
-                <div className="p-3 bg-canvas rounded-xl border border-line space-y-1">
-                  <strong className="block text-[#073b70] font-black">Application & Approval Chain</strong>
-                  <p className="text-muted font-medium">Tracks 6 stages, supervisor notes, RTOM reviews, and mandatory Chief Approval timestamp.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CHAPTER 5: IMPLEMENTATION */}
-        {activeChapter === 'chap5' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 5.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 05 – System Implementation</h2>
-              <p className="text-xs text-muted font-medium mt-1">Technology Stack, Component Architecture, Map Integration & RBAC.</p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3 text-xs font-medium">
-              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950 space-y-1">
-                <strong className="block text-[#073b70] font-black">Frontend Framework</strong>
-                <p>React 19, TypeScript 5.7, Vite 8, Tailwind CSS v4, Lucide React icons.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1">
-                <strong className="block text-emerald-900 font-black">GIS Map Engine</strong>
-                <p>Leaflet & MapLibre GL with Sri Lanka coastline vector topology.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 space-y-1">
-                <strong className="block text-purple-900 font-black">Deployment Target</strong>
-                <p>Vercel Edge Network serverless static build configuration.</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CHAPTER 6: TESTING */}
-        {activeChapter === 'chap6' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 6.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 06 – System Testing & QA</h2>
-              <p className="text-xs text-muted font-medium mt-1">Unit Testing, UAT Test Cases, Integration Validation & Security Audits.</p>
-            </div>
-
-            <div className="overflow-x-auto rounded-xl border border-line">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#073b70] text-white">
-                  <tr>
-                    <th className="p-3 font-extrabold">Test ID</th>
-                    <th className="p-3 font-extrabold">Test Scenario</th>
-                    <th className="p-3 font-extrabold">Expected Outcome</th>
-                    <th className="p-3 font-extrabold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  <tr className="hover:bg-slate-50">
-                    <td className="p-3 font-bold text-brand">TC-QMS-01</td>
-                    <td className="p-3">Employee Quarters Application Submission</td>
-                    <td className="p-3">Application created at Stage 1 with Ref ID generated.</td>
-                    <td className="p-3 font-bold text-emerald-700">PASSED</td>
-                  </tr>
-                  <tr className="hover:bg-slate-50">
-                    <td className="p-3 font-bold text-brand">TC-QMS-02</td>
-                    <td className="p-3">Mandatory Chief Approval Boundary Check</td>
-                    <td className="p-3">Allocation cannot proceed without Chief Officer approval.</td>
-                    <td className="p-3 font-bold text-emerald-700">PASSED</td>
-                  </tr>
-                  <tr className="hover:bg-slate-50">
-                    <td className="p-3 font-bold text-brand">TC-QMS-03</td>
-                    <td className="p-3">Rental Deduction 5%/10%/12% Rule Calculation</td>
-                    <td className="p-3">Accurate monthly deduction computed from basic salary.</td>
-                    <td className="p-3 font-bold text-emerald-700">PASSED</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* CHAPTER 7: CONCLUSION */}
-        {activeChapter === 'chap7' && (
-          <div className="space-y-6 text-slate-800">
-            <div className="border-b border-line pb-4">
-              <span className="text-xs font-black uppercase text-brand tracking-widest">Section 7.0</span>
-              <h2 className="text-2xl font-black text-[#073b70]">Chapter 07 – Conclusion & Release Strategy</h2>
-              <p className="text-xs text-muted font-medium mt-1">Project Summary & Recommended 3-Phase Release Strategy.</p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3 text-xs">
-              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2">
-                <span className="font-extrabold text-[#073b70] block text-sm">Phase 1 (Release 1)</span>
-                <p className="text-muted font-medium">Core Quarters Register, Employee Discovery, 6-Stage Approvals, Lease Agreements, Basic Deductions.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                <span className="font-extrabold text-emerald-900 block text-sm">Phase 2 (Release 2)</span>
-                <p className="text-muted font-medium">ERP/SAP Payroll Automated Integration, SMS Notifications, Maintenance & Renovation Module.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
-                <span className="font-extrabold text-purple-900 block text-sm">Phase 3 (Release 3)</span>
-                <p className="text-muted font-medium">Mobile Native Workflows, Digital E-Signature, Advanced GIS Heatmap Analytics.</p>
-              </div>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
-  )
+  );
 }
+
+/* =========================================================
+   CHAPTER CONTENT
+   ========================================================= */
+
+function ChapterContent({ id }: { id: string }) {
+  switch (id) {
+    case "doc-control":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Documentation"
+            title="Document Control"
+            description="Document identification, ownership, version history and approval information."
+          />
+          <DataTable
+            headers={["Field", "Details"]}
+            rows={[
+              ["System Name", "SLTMOBITEL Quarters Management System"],
+              ["Document Type", "System Documentation"],
+              ["Document Version", "1.0 – Production Release"],
+              ["Prepared For", "SLT / SLTMOBITEL"],
+              ["Project Supervisor", "Kalindu Lakshan"],
+              [
+                "Development Team",
+                <div key="team" className="space-y-1">
+                  <div><strong>Intern ID: 4195</strong> — Kaveesha Adithya</div>
+                  <div><strong>Intern ID: 4197</strong> — Raminthi Nevanja</div>
+                </div>
+              ],
+              ["System Scope", "Employee Portal and Admin Portal"],
+              ["Document Status", "Approved & Verified"],
+            ]}
+          />
+          <SectionTitle
+            eyebrow="Version History"
+            title="Revision Records"
+            description="Maintain a record of documentation updates."
+          />
+          <DataTable
+            headers={["Version", "Description", "Status"]}
+            rows={[
+              ["1.0", "Initial documentation structure", "Draft"],
+              ["1.1", "Requirements and diagrams update", "Draft"],
+            ]}
+          />
+          <InfoCard icon={CheckCircle2} title="Document Approval" color="green">
+            The document should be reviewed by the relevant project stakeholders
+            and approved according to the organization's documentation process.
+          </InfoCard>
+        </>
+      );
+
+    case "chap1":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 01"
+            title="Introduction"
+            description="Introduction to the purpose, scope and background of the Quarters Management System."
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <InfoCard icon={BookOpen} title="Purpose">
+              The purpose of this system is to provide a centralized digital
+              platform to manage SLT quarters information, employee applications,
+              approval activities, allocations and related administration.
+            </InfoCard>
+            <InfoCard icon={Building2} title="Background" color="green">
+              Managing quarters information involves employee details, property
+              records, availability, application documents, approvals and
+              allocation records. A centralized system can help organize these
+              activities and improve visibility.
+            </InfoCard>
+            <InfoCard icon={ClipboardList} title="Objectives">
+              <ul className="list-disc space-y-1 pl-5">
+                <li>Centralize quarters information.</li>
+                <li>Support structured application processing.</li>
+                <li>Improve application status visibility.</li>
+                <li>Support management reporting.</li>
+                <li>Maintain relevant activity records.</li>
+              </ul>
+            </InfoCard>
+            <InfoCard icon={Users} title="Target Users" color="purple">
+              Employees, HR / ER & IR officers, regional officers, management
+              approvers, finance and payroll users, and system administrators.
+            </InfoCard>
+          </div>
+        </>
+      );
+
+    case "chap2":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 02"
+            title="System Overview"
+            description="Overview of the main portals, system modules and their relationship."
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <InfoCard icon={Monitor} title="Employee Portal" color="green">
+              Employees can explore available quarters, review relevant details,
+              submit applications, track progress, view notifications and access
+              information related to their allocations.
+            </InfoCard>
+            <InfoCard icon={LayoutDashboard} title="Admin Portal">
+              Authorized officers can manage quarters records, review
+              applications, process approval stages, maintain allocation
+              information and access administrative reports.
+            </InfoCard>
+          </div>
+          <div className="mt-6">
+            <ArchitectureDiagram />
+          </div>
+          <div className="mt-6">
+            <RoleDiagram />
+          </div>
+        </>
+      );
+
+    case "chap3":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 03"
+            title="System Scope and Boundaries"
+            description="The system scope describes the main business areas covered by the proposed solution."
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <InfoCard icon={CheckCircle2} title="Included in Scope" color="green">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Employee and administrator access.</li>
+                <li>Quarters and unit information management.</li>
+                <li>Availability and condition status management.</li>
+                <li>Employee application submission and tracking.</li>
+                <li>Application verification and approval workflow.</li>
+                <li>Allocation and agreement information.</li>
+                <li>Rental and payroll-related records.</li>
+                <li>Notifications, reports and audit information.</li>
+              </ul>
+            </InfoCard>
+            <InfoCard icon={CircleHelp} title="Items Requiring Confirmation" color="orange">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Final approval authority matrix.</li>
+                <li>Official eligibility calculation rules.</li>
+                <li>Approved rental calculation policy.</li>
+                <li>Payroll integration method.</li>
+                <li>Official document retention periods.</li>
+                <li>Production deployment and security standards.</li>
+              </ul>
+            </InfoCard>
+          </div>
+        </>
+      );
+
+    case "chap4":
+      return <FunctionalRequirements />;
+
+    case "chap5":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 05"
+            title="Non-Functional Requirements"
+            description="Quality attributes and operational expectations for the system."
+          />
+          <DataTable
+            headers={["ID", "Category", "Requirement"]}
+            rows={[
+              ["NFR-001", "Performance", "Common pages should load within an acceptable response time under expected usage."],
+              ["NFR-002", "Security", "Access to system functions should be controlled through authentication and authorization."],
+              ["NFR-003", "Usability", "The interface should be understandable and consistent for different user roles."],
+              ["NFR-004", "Availability", "The system should be available according to the agreed operational requirements."],
+              ["NFR-005", "Reliability", "The system should preserve valid records and handle errors appropriately."],
+              ["NFR-006", "Maintainability", "The application should be structured so that authorized developers can maintain it."],
+              ["NFR-007", "Compatibility", "The interface should support agreed modern browsers and screen sizes."],
+              ["NFR-008", "Auditability", "Important actions should be recorded where required."],
+              ["NFR-009", "Backup", "Database and document backup procedures should be defined."],
+              ["NFR-010", "Accessibility", "The interface should support readable text, keyboard navigation and clear contrast."],
+            ]}
+          />
+          <p className="mt-3 text-xs text-slate-500">
+            Numerical service-level targets should be agreed with the responsible
+            technical and business stakeholders.
+          </p>
+        </>
+      );
+
+    case "chap6":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 06"
+            title="Business Processes and Workflows"
+            description="Illustration of the major business processes supported by the system."
+          />
+          <ApprovalDiagram />
+          <div className="mt-6">
+            <QuartersLifecycleDiagram />
+          </div>
+        </>
+      );
+
+    case "chap7":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 07"
+            title="User Roles and Responsibilities"
+            description="Role overview and expected responsibilities within the system."
+          />
+          <RoleDiagram />
+          <DataTable
+            headers={["Role", "Main Responsibilities", "Access Consideration"]}
+            rows={[
+              ["Employee", "Explore quarters, submit applications and track status.", "Own profile and permitted employee features."],
+              ["HR / ER & IR", "Review employee information and application details.", "Authorized HR functions."],
+              ["Regional Officer / RTOM", "Review applications assigned to the relevant region.", "Regional scope."],
+              ["DGM – ER & IR", "Perform designated management review.", "Assigned approval responsibilities."],
+              ["Chief Officer", "Perform the mandatory Chief approval stage.", "Authorized Chief approval access."],
+              ["Finance / Payroll", "Review rental and deduction-related information.", "Finance-related records."],
+              ["System Administrator", "Manage system configuration and user access.", "Technical administration privileges."],
+            ]}
+          />
+        </>
+      );
+
+    case "chap8":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 08"
+            title="Data Management"
+            description="Main information groups maintained by the Quarters Management System."
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <InfoCard icon={Users} title="Employee Records">
+              Employee reference, profile information, department, designation
+              and relevant employment information.
+            </InfoCard>
+            <InfoCard icon={Building2} title="Quarters Records" color="green">
+              Quarter reference, location, district, region, unit details,
+              facilities, condition and availability.
+            </InfoCard>
+            <InfoCard icon={ClipboardList} title="Application Records" color="purple">
+              Application reference, employee, requested quarter, submission
+              date, status, reviewer decisions and remarks.
+            </InfoCard>
+            <InfoCard icon={FileText} title="Agreement Records">
+              Agreement reference, allocation details, relevant dates and
+              associated documents.
+            </InfoCard>
+            <InfoCard icon={BriefcaseBusiness} title="Rental Records" color="orange">
+              Rental-related information, effective dates and relevant
+              deduction records.
+            </InfoCard>
+            <InfoCard icon={Bell} title="Notification Records">
+              Notification type, recipient, message, created date and read status.
+            </InfoCard>
+          </div>
+          <div className="mt-6">
+            <DataTable
+              headers={["Entity", "Purpose", "Example Relationship"]}
+              rows={[
+                ["Employee", "Stores employee information.", "Employee can submit applications."],
+                ["Quarter", "Stores quarter information.", "A quarter contains one or more units."],
+                ["Unit", "Stores individual accommodation unit information.", "Unit belongs to a quarter."],
+                ["Application", "Stores an employee's application.", "Application references employee and requested unit."],
+                ["Approval", "Stores review and decision records.", "Approval belongs to an application."],
+                ["Allocation", "Stores approved allocation information.", "Allocation links employee and allocated unit."],
+                ["Agreement", "Stores agreement information.", "Agreement references an allocation."],
+                ["Rental", "Stores rental-related records.", "Rental record references an allocation."],
+              ]}
+            />
+          </div>
+        </>
+      );
+
+    case "chap9":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 09"
+            title="Interface and Module Design"
+            description="Main interface areas and the purpose of each module."
+          />
+          <DataTable
+            headers={["Portal", "Module", "Main Functions"]}
+            rows={[
+              ["Employee", "Dashboard", "Personal overview, application status and relevant notifications."],
+              ["Employee", "Quarters Discovery", "Search, filter and explore available quarters."],
+              ["Employee", "Applications", "Submit applications and track progress."],
+              ["Employee", "My Allocation", "View allocation and agreement information."],
+              ["Employee", "Notifications", "View relevant system updates."],
+              ["Admin", "Dashboard", "Administrative overview and summary information."],
+              ["Admin", "Quarters Inventory", "Manage quarters, buildings and units."],
+              ["Admin", "Approvals Hub", "Review and process assigned application stages."],
+              ["Admin", "Finance & Payroll", "Review rental and deduction-related information."],
+              ["Admin", "Reports", "View relevant management reports."],
+              ["Admin", "Audit Logs", "Review recorded system activities."],
+              ["Admin", "Access Control", "Manage authorized user access."],
+            ]}
+          />
+        </>
+      );
+
+    case "chap10":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 10"
+            title="Security and Access Control"
+            description="Security considerations for protecting employee, quarters and application information."
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <InfoCard icon={Lock} title="Authentication">
+              Users should authenticate before accessing protected system areas.
+              Authentication procedures should follow approved organizational
+              security requirements.
+            </InfoCard>
+            <InfoCard icon={ShieldCheck} title="Authorization" color="green">
+              Permissions should be assigned according to roles and approved
+              responsibilities. Sensitive functions should not be available to
+              unauthorized users.
+            </InfoCard>
+            <InfoCard icon={GitBranch} title="Approval Integrity" color="purple">
+              The system should preserve approval decisions and prevent an
+              application from bypassing mandatory approval stages.
+            </InfoCard>
+            <InfoCard icon={ClipboardList} title="Audit Records" color="orange">
+              Important activities should record relevant user, action, date
+              and associated record details where required.
+            </InfoCard>
+          </div>
+          <div className="mt-6">
+            <DataTable
+              headers={["Security Area", "Expected Control"]}
+              rows={[
+                ["User Access", "Role-based access and permission checks."],
+                ["Data Protection", "Protect sensitive information during storage and transmission."],
+                ["Session Management", "Use appropriate session expiry and logout controls."],
+                ["Input Validation", "Validate user inputs before processing."],
+                ["Audit Trail", "Record important administrative and approval actions."],
+                ["Backup and Recovery", "Define backup frequency and recovery responsibilities."],
+              ]}
+            />
+          </div>
+        </>
+      );
+
+    case "chap11":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 11"
+            title="Testing and Quality Assurance"
+            description="Testing activities used to verify that system functions operate as expected."
+          />
+          <DataTable
+            headers={["Test ID", "Test Area", "Expected Result"]}
+            rows={[
+              ["TC-001", "Login", "Authorized users can log in; invalid credentials are rejected."],
+              ["TC-002", "Role Permissions", "Users cannot access unauthorized modules."],
+              ["TC-003", "Quarters Inventory", "Authorized users can maintain quarters information."],
+              ["TC-004", "Application Submission", "Valid applications can be submitted and assigned a reference."],
+              ["TC-005", "Application Tracking", "Employees can view their application progress."],
+              ["TC-006", "Approval Workflow", "Applications follow the configured approval stages."],
+              ["TC-007", "Chief Approval", "Final allocation is blocked until mandatory Chief approval is recorded."],
+              ["TC-008", "Allocation", "Approved applications can be allocated to eligible available units."],
+              ["TC-009", "Notifications", "Relevant events generate the expected notifications."],
+              ["TC-010", "Reports", "Reports display records according to the selected filters."],
+            ]}
+          />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <InfoCard icon={SearchCheck} title="Functional Testing" color="green">
+              Verify each system function against its requirement and acceptance criteria.
+            </InfoCard>
+            <InfoCard icon={ShieldCheck} title="Security Testing">
+              Verify authentication, role permissions and access restrictions.
+            </InfoCard>
+            <InfoCard icon={Monitor} title="UI Testing" color="purple">
+              Check page layouts, navigation, responsive behavior and input validation.
+            </InfoCard>
+            <InfoCard icon={Database} title="Data Testing" color="orange">
+              Check data consistency, required fields, relationships and record updates.
+            </InfoCard>
+          </div>
+        </>
+      );
+
+    default:
+      return (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <FileText className="mx-auto mb-3 text-slate-400" size={34} />
+          <h3 className="font-bold text-[#092C50]">Chapter content unavailable</h3>
+          <p className="mt-2 text-sm text-slate-500">
+            Select another chapter from the navigation.
+          </p>
+        </div>
+      );
+  }
+}
+
+/* =========================================================
+   MAIN DOCUMENTATION HUB
+   ========================================================= */
+
+const chapters: Chapter[] = [
+  {
+    id: "doc-control",
+    title: "Document Control",
+    subtitle: "Document details and revision history",
+    icon: FileText,
+    content: null,
+  },
+  {
+    id: "chap1",
+    title: "Introduction",
+    subtitle: "Purpose, background and objectives",
+    icon: BookOpen,
+    content: null,
+  },
+  {
+    id: "chap2",
+    title: "System Overview",
+    subtitle: "Portals and system architecture",
+    icon: LayoutDashboard,
+    content: null,
+  },
+  {
+    id: "chap3",
+    title: "System Scope",
+    subtitle: "Scope and system boundaries",
+    icon: Layers,
+    content: null,
+  },
+  {
+    id: "chap4",
+    title: "Functional Requirements",
+    subtitle: "System functions and acceptance criteria",
+    icon: ClipboardList,
+    content: null,
+  },
+  {
+    id: "chap5",
+    title: "Non-Functional Requirements",
+    subtitle: "Quality and operational requirements",
+    icon: ShieldCheck,
+    content: null,
+  },
+  {
+    id: "chap6",
+    title: "Business Workflows",
+    subtitle: "Application and quarters processes",
+    icon: Workflow,
+    content: null,
+  },
+  {
+    id: "chap7",
+    title: "Roles & Responsibilities",
+    subtitle: "User roles and access responsibilities",
+    icon: Users,
+    content: null,
+  },
+  {
+    id: "chap8",
+    title: "Data Management",
+    subtitle: "Data groups and relationships",
+    icon: Database,
+    content: null,
+  },
+  {
+    id: "chap9",
+    title: "Interface & Modules",
+    subtitle: "Portal pages and module descriptions",
+    icon: Monitor,
+    content: null,
+  },
+  {
+    id: "chap10",
+    title: "Security",
+    subtitle: "Access control and data protection",
+    icon: Lock,
+    content: null,
+  },
+  {
+    id: "chap11",
+    title: "Testing & QA",
+    subtitle: "Test areas and expected results",
+    icon: SearchCheck,
+    content: null,
+  },
+];
+
+export function SystemDocumentationHub() {
+  const [activeChapter, setActiveChapter] = useState("doc-control");
+  const [search, setSearch] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const filteredChapters = useMemo(() => {
+    const value = search.toLowerCase().trim();
+    if (!value) return chapters;
+    return chapters.filter((chapter) =>
+      `${chapter.title} ${chapter.subtitle}`.toLowerCase().includes(value)
+    );
+  }, [search]);
+
+  const active = chapters.find((chapter) => chapter.id === activeChapter);
+
+  const selectChapter = (id: string) => {
+    setActiveChapter(id);
+    setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F3F7FA] text-slate-800">
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          .print-content { margin: 0 !important; padding: 0 !important; }
+          body { background: white !important; }
+          .print-content * { break-inside: avoid; }
+        }
+      `}</style>
+
+      {/* HEADER */}
+      <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-[#092C50] text-white shadow-lg">
+        <div className="flex h-[68px] items-center justify-between px-4 md:px-7">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="rounded-lg p-2 hover:bg-white/10 lg:hidden"
+              aria-label="Toggle navigation"
+            >
+              {sidebarOpen ? <X size={21} /> : <Menu size={21} />}
+            </button>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white font-black text-[#092C50]">
+              SLT
+            </div>
+            <div>
+              <div className="text-sm font-extrabold tracking-wide">SLTMOBITEL</div>
+              <div className="text-[10px] tracking-wider text-blue-200">
+                QUARTERS MANAGEMENT SYSTEM
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="rounded-full border border-white/20 px-3 py-1.5 text-xs text-blue-100">
+              System Documentation
+            </span>
+            <button
+              onClick={() => window.print()}
+              className="flex items-center gap-2 rounded-xl bg-[#00A878] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-600"
+            >
+              <Printer size={15} /> Print
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-[1600px]">
+        {/* MOBILE OVERLAY */}
+        {sidebarOpen && (
+          <button
+            aria-label="Close navigation overlay"
+            onClick={() => setSidebarOpen(false)}
+            className="no-print fixed inset-0 z-30 bg-black/40 lg:hidden"
+          />
+        )}
+
+        {/* SIDEBAR */}
+        <aside className={`no-print fixed bottom-0 left-0 top-[68px] z-40 w-[290px] overflow-y-auto border-r border-slate-200 bg-white transition-transform duration-300 lg:sticky lg:top-[68px] lg:h-[calc(100vh-68px)] lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}>
+          <div className="border-b border-slate-100 p-5">
+            <div className="text-xs font-bold uppercase tracking-widest text-[#008B76]">
+              Documentation
+            </div>
+            <h2 className="mt-1 text-lg font-extrabold text-[#092C50]">
+              System Guide
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              SLTMOBITEL Quarters Management System
+            </p>
+          </div>
+
+          <div className="p-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-3 text-slate-400" size={16} />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search chapters..."
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs outline-none focus:border-[#0877B9]"
+              />
+            </div>
+          </div>
+
+          <nav className="px-3 pb-6">
+            <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Documentation Chapters
+            </div>
+
+            {filteredChapters.map((chapter, index) => {
+              const Icon = chapter.icon;
+              const selected = activeChapter === chapter.id;
+
+              return (
+                <button
+                  key={chapter.id}
+                  onClick={() => selectChapter(chapter.id)}
+                  className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition ${
+                    selected
+                      ? "bg-[#092C50] text-white shadow-md"
+                      : "text-slate-600 hover:bg-blue-50 hover:text-[#092C50]"
+                  }`}
+                >
+                  <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    selected ? "bg-white/15 text-white" : "bg-slate-100 text-[#0877B9]"
+                  }`}>
+                    <Icon size={16} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-bold">
+                      {index === 0 ? chapter.title : `${chapter.title}`}
+                    </div>
+                    <div className={`mt-0.5 truncate text-[10px] ${
+                      selected ? "text-blue-100" : "text-slate-400"
+                    }`}>
+                      {chapter.subtitle}
+                    </div>
+                  </div>
+                  {selected && <ChevronRight size={16} />}
+                </button>
+              );
+            })}
+
+            {filteredChapters.length === 0 && (
+              <div className="px-3 py-6 text-center text-xs text-slate-400">
+                No matching chapters.
+              </div>
+            )}
+          </nav>
+
+          <div className="mx-4 mb-5 rounded-xl bg-gradient-to-br from-[#092C50] to-[#0877B9] p-4 text-white">
+            <div className="mb-2 flex items-center gap-2">
+              <BookOpen size={17} />
+              <span className="text-xs font-bold">Documentation Guide</span>
+            </div>
+            <p className="text-[11px] leading-5 text-blue-100">
+              Use the chapter navigation to explore system functions,
+              requirements, workflows and technical information.
+            </p>
+          </div>
+        </aside>
+
+        {/* MAIN CONTENT */}
+        <main className="print-content min-w-0 flex-1 p-4 md:p-7 lg:p-9">
+          <div className="mx-auto max-w-5xl">
+            {/* BREADCRUMB */}
+            <div className="no-print mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span>Documentation</span>
+              <ChevronRight size={13} />
+              <span className="font-semibold text-[#0877B9]">
+                {active?.title ?? "Chapter"}
+              </span>
+            </div>
+
+            {/* PAGE HEADING */}
+            <div className="mb-7 overflow-hidden rounded-2xl bg-gradient-to-r from-[#092C50] via-[#075B91] to-[#0877B9] p-6 text-white shadow-lg md:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-2xl">
+                  <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300">
+                    SLTMOBITEL • SYSTEM DOCUMENTATION
+                  </div>
+                  <h1 className="text-2xl font-extrabold md:text-3xl">
+                    Quarters Management System
+                  </h1>
+                  <p className="mt-2 text-sm leading-6 text-blue-100">
+                    Functional, business and technical documentation for the
+                    Employee Portal and Admin Portal.
+                  </p>
+                </div>
+                <div className="hidden h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 md:flex">
+                  <Building2 size={34} />
+                </div>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-semibold">
+                  Employee Portal
+                </span>
+                <span className="rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-semibold">
+                  Admin Portal
+                </span>
+                <span className="rounded-full bg-emerald-400/20 px-3 py-1.5 text-[10px] font-semibold text-emerald-100">
+                  Documentation Draft
+                </span>
+              </div>
+            </div>
+
+            {/* CHAPTER CONTENT */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+              <ChapterContent id={activeChapter} />
+            </div>
+
+            {/* FOOTER NAVIGATION */}
+            <div className="no-print mt-5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                disabled={chapters.findIndex((c) => c.id === activeChapter) === 0}
+                onClick={() => {
+                  const index = chapters.findIndex((c) => c.id === activeChapter);
+                  if (index > 0) selectChapter(chapters[index - 1].id);
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous Chapter
+              </button>
+
+              <div className="text-xs text-slate-400">
+                Chapter {chapters.findIndex((c) => c.id === activeChapter) + 1} of {chapters.length}
+              </div>
+
+              <button
+                disabled={chapters.findIndex((c) => c.id === activeChapter) === chapters.length - 1}
+                onClick={() => {
+                  const index = chapters.findIndex((c) => c.id === activeChapter);
+                  if (index < chapters.length - 1) selectChapter(chapters[index + 1].id);
+                }}
+                className="flex items-center gap-2 rounded-xl bg-[#092C50] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0877B9] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next Chapter <ArrowRight size={14} />
+              </button>
+            </div>
+
+            <div className="mt-7 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">
+              SLTMOBITEL Quarters Management System • System Documentation
+              <br />
+              Draft documentation – subject to stakeholder review and approval.
+            </div>
+          </div>
+        </main>
+      </div>
+
+      {/* MOBILE PRINT BUTTON */}
+      <button
+        onClick={() => window.print()}
+        className="no-print fixed bottom-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#00A878] text-white shadow-xl sm:hidden"
+        aria-label="Print documentation"
+      >
+        <Printer size={19} />
+      </button>
+    </div>
+  );
+}
+
+export default SystemDocumentationHub;
