@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --color-ink: #17324d;
+  --color-muted: #64778a;
+  --color-brand: #0066b3;
+  --color-green: #00a94f;
+  --color-line: #e2eaf1;
+  --color-canvas: #f5f8fc;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+  body { @apply bg-canvas text-ink font-sans text-sm; }
+  button, summary { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Leaflet.markercluster styles are defined locally so the app does not rely on
+   package-internal CSS paths that differ between markercluster releases. */
+.leaflet-marker-icon.marker-cluster {
+  background-clip: padding-box;
+  border-radius: 50%;
+}
+.leaflet-marker-icon.marker-cluster div {
+  width: 30px;
+  height: 30px;
+  margin: 5px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 800 12px/1 'Manrope', system-ui, sans-serif;
+  text-align: center;
+  border: 2px solid rgba(255,255,255,.95);
+  box-shadow: 0 1px 5px rgba(20,37,64,.28);
+}
+.leaflet-marker-icon.marker-cluster-small { background: rgba(18,83,189,.22); }
+.leaflet-marker-icon.marker-cluster-small div { background: #2563a9; }
+.leaflet-marker-icon.marker-cluster-medium { background: rgba(8,117,85,.22); }
+.leaflet-marker-icon.marker-cluster-medium div { background: #087555; }
+.leaflet-marker-icon.marker-cluster-large { background: rgba(159,44,56,.2); }
+.leaflet-marker-icon.marker-cluster-large div { background: #9f2c38; }
+.leaflet-popup-content { margin: 12px 14px; min-width: 170px; }
+.leaflet-popup-content p { margin: 6px 0; }
+
+/* SLTMOBITEL employee portal accents */
+:root { color-scheme: light; }
+::selection { background: #ccebd9; color: #063b70; }
+.leaflet-control-attribution { max-width: 100%; font-size: 12px !important; }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+.leaflet-popup-content { margin: 12px 14px; }
+
+/* Hide all horizontal and vertical scrollbars visually while maintaining full mouse, touch & drag scrolling */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* SLTMOBITEL Corporate Visual Enhancements */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.slt-gradient-text {
+  background: linear-gradient(135deg, #073b70 0%, #0066b3 50%, #00a94f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.slt-top-accent {
+  position: relative;
+}
+.slt-top-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #073b70 0%, #0066b3 45%, #00a94f 100%);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.02); }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+
+/* ---------------------------------------------------------------
+   SLTMOBITEL Enterprise UI refinement
+   Shared visual polish only; application behaviour is unchanged.
+   --------------------------------------------------------------- */
+:root {
+  --slt-navy: #073b70;
+  --slt-blue: #0066b3;
+  --slt-green: #00a94f;
+  --slt-surface: #ffffff;
+  --slt-border: #e3ebf2;
+  --slt-shadow: 0 8px 24px rgba(15, 45, 75, .055);
+}
+
+html { scroll-behavior: smooth; }
+body { background: #f5f8fc; }
+
+/* Better defaults for readable forms and native controls */
+input, textarea, select {
+  accent-color: var(--slt-blue);
+}
+input::placeholder, textarea::placeholder { color: #91a0af; opacity: 1; }
+input:disabled, textarea:disabled, select:disabled {
+  cursor: not-allowed; opacity: .72; background: #f3f6f9;
+}
+
+/* Consistent, quiet surface treatment */
+:where(section, article, [data-card]) {
+  min-width: 0;
+}
+:where(button, a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, a) {
+  text-underline-offset: 3px;
+}
+
+/* Tables remain readable without forcing every cell into one line.
+   Existing horizontally-scrollable table wrappers are preserved. */
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+thead th { letter-spacing: .01em; }
+tbody tr { transition: background-color .16s ease; }
+td { overflow-wrap: anywhere; }
+
+/* Map controls and popups share the portal's visual language */
+.leaflet-bar a, .leaflet-bar a:hover {
+  color: #17324d; border-color: #e3ebf2;
+}
+.leaflet-popup-content-wrapper {
+  border: 1px solid #e3ebf2;
+  box-shadow: 0 12px 30px rgba(15, 45, 75, .13);
+}
+
+/* Motion stays subtle and respects reduced-motion preferences */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, select, textarea) {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  :where(h1) { letter-spacing: -.025em; }
+  table { min-width: 620px; }
+}
