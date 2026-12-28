@@ -1,13 +1,39 @@
-import React, { useState } from 'react'
-import { Building2, UserRound, BookOpen, FileText, Video, Sparkles, ShieldCheck, ExternalLink, Globe, CheckCircle } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { Building2, UserRound, BookOpen, FileText, Video, Sparkles, ShieldCheck, ExternalLink, Globe, CheckCircle, Smartphone, Monitor } from 'lucide-react'
 import AdminApp from './admin/App'
 import EmployeeApp from './employee/App'
 import { GoogleDrivePdfViewer } from './components/GoogleDrivePdfViewer'
 import { GoogleDriveVideoPlayer } from './components/GoogleDriveVideoPlayer'
 import { SystemDocumentationHub } from './components/SystemDocumentationHub'
 
+function getInitialTab(): 'admin' | 'employee' | 'docs' | 'pdf' | 'video' {
+  if (typeof window === 'undefined') return 'docs'
+  const params = new URLSearchParams(window.location.search)
+  const view = params.get('view')?.toLowerCase() || window.location.hash.slice(1).toLowerCase()
+  if (view === 'admin') return 'admin'
+  if (view === 'employee' || view === 'mobile') return 'employee'
+  if (view === 'docs') return 'docs'
+  if (view === 'pdf') return 'pdf'
+  if (view === 'video') return 'video'
+
+  const isMobile = window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  return isMobile ? 'employee' : 'docs'
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'admin' | 'employee' | 'docs' | 'pdf' | 'video'>('docs')
+  const [activeTab, setActiveTab] = useState<'admin' | 'employee' | 'docs' | 'pdf' | 'video'>(getInitialTab)
+  const [isMobileDevice, setIsMobileDevice] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  })
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobileDevice(window.innerWidth < 768 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent))
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   return (
     <div className="min-h-dvh bg-slate-50 font-sans text-slate-900 flex flex-col">
@@ -19,10 +45,15 @@ export default function App() {
           <div className="flex items-center gap-3">
             <img src="/slt-logo.png" alt="SLTMOBITEL" className="h-9 w-auto object-contain bg-white/90 p-1 rounded-lg" />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <strong className="text-sm font-extrabold tracking-tight">SLTMOBITEL Quarters Management System</strong>
                 <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#00a94f]/20 px-2 py-0.5 text-[10px] font-black text-[#5ce09b] border border-emerald-400/30">
                   <CheckCircle size={11} /> Vercel Hosted
+                </span>
+                {/* Auto Device Match Badge */}
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black border ${isMobileDevice ? 'bg-amber-400/20 text-amber-200 border-amber-300/40' : 'bg-blue-400/20 text-blue-200 border-blue-300/40'}`}>
+                  {isMobileDevice ? <Smartphone size={11} /> : <Monitor size={11} />}
+                  {isMobileDevice ? 'Mobile Device Matched' : 'Desktop Device Matched'}
                 </span>
               </div>
               <span className="text-[11px] text-blue-200 font-medium block">
