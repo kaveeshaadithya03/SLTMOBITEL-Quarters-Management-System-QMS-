@@ -274,13 +274,6 @@ export default function App() {
         {/* MAIN PAGE WORKSPACE */}
         <main className="mx-auto min-w-0 max-w-[1600px] scroll-mt-32 px-4 py-6 pb-24 sm:px-7 md:pb-6 md:pr-20 space-y-5">
           {/* ROLE SWITCHING SAFETY WARNING BANNER */}
-          <div className="rounded-xl border border-line border-l-4 border-l-amber-500 bg-white px-4 py-2.5 text-xs font-bold text-amber-900 flex flex-wrap items-center justify-between gap-2 shadow-xs">
-            <span className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-amber-700 shrink-0" />
-              <span><strong>Safety Context Notice:</strong> Active administrative role set to <strong className="underline text-[#073b70]">{activeRole}</strong>. Module permissions & approval boundaries are dynamically updated.</span>
-            </span>
-            <Badge tone="amber">Active Role Boundary</Badge>
-          </div>
 
           {/* ACTION NOTIFICATION TOAST */}
           {message && (

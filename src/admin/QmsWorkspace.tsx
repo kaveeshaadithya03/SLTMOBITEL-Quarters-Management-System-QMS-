@@ -2455,38 +2455,6 @@ export function AdminLogin({ onLogin }: { onLogin: (roleName: string) => void })
               )}
             </Button>
           </form>
-
-          <div className="mt-6 pt-4 border-t border-line space-y-2">
-            <strong className="block text-xs font-extrabold text-muted uppercase tracking-wider text-center">
-              Quick Demo Administrator Access
-            </strong>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("anusha.rodrigo@slt.lk");
-                  setSelectedRole("ER & IR - Business Owner");
-                  onLogin("ER & IR - Business Owner");
-                }}
-                className="p-2.5 rounded-xl border border-blue-200 bg-blue-50 text-left text-xs font-bold text-[#073b70] hover:bg-blue-100 transition-colors"
-              >
-                <strong>Anusha Rodrigo</strong>
-                <span className="block text-xs text-muted font-normal">Senior Admin (ER & IR)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("kasun.j@slt.lk");
-                  setSelectedRole("RTOM / Regional Officer");
-                  onLogin("RTOM / Regional Officer");
-                }}
-                className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-left text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition-colors"
-              >
-                <strong>Kasun Jayasinghe</strong>
-                <span className="block text-xs text-muted font-normal">RTOM Regional Officer</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
