@@ -273,7 +273,7 @@ export default function App() {
 
         {/* MAIN PAGE WORKSPACE */}
         <main className="mx-auto min-w-0 max-w-[1600px] scroll-mt-32 px-4 py-6 pb-24 sm:px-7 md:pb-6 md:pr-20 space-y-5">
-          {/* ROLE SWITCHING SAFETY WARNING BANNER */}
+          {/* ROLE SWITCHING SAFETY WARNING BANNER */}2
 
           {/* ACTION NOTIFICATION TOAST */}
           {message && (
@@ -304,7 +304,7 @@ export default function App() {
                   </Button>
                 </>
               )}
-              {(activePage === "Property Register" || activePage === "Quarters / Units") && (
+              {activePage === "Property Register" && (
                 <Button variant="primary" className="text-xs!" onClick={() => navigateTo("Register Property")}>
                   <Plus size={15} /> Register New Property
                 </Button>
@@ -480,13 +480,13 @@ export default function App() {
 
               {/* CIRCULAR QUARTERS OCCUPANCY GAUGE & MAP SECTION */}
               <div className="grid grid-cols-1 gap-6">
+                {/* Quarters Occupancy Gauge - Hidden per user request
                 <div className={`${card} order-2 p-5 space-y-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5`}>
                   <div className="border-b border-line pb-2">
                     <h3 className="font-extrabold text-[#073b70] text-sm">Quarters Occupancy Gauge</h3>
                     <p className="text-xs text-muted font-bold">Live inventory utilization ratio</p>
                   </div>
 
-                  {/* SLT Corporate Branded Donut Gauge */}
                   <div className="relative size-40 shrink-0 mx-auto lg:mx-8 grid place-items-center">
                     <svg className="size-full -rotate-90" viewBox="0 0 36 36">
                       <path
@@ -537,7 +537,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* 3-MONTH PREDICTIVE VACANCY FORECAST PANEL */}
                   <div className="border-t lg:border-t-0 lg:border-l border-line pt-3 lg:pt-0 lg:pl-5 space-y-2 min-w-[280px]">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-purple-700 block">AI Predictive Intelligence</span>
                     <h4 className="text-xs font-extrabold text-[#073b70]">3-Month Vacancy Forecast</h4>
@@ -559,6 +558,7 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+                */}
 
                 <div className="order-1 w-full min-w-0">
                   <SriLankaQuartersMap
@@ -571,7 +571,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 🔄 3D INTERACTIVE QUARTERS INVENTORY CARDS SHOWCASE */}
+              {/* 🔄 3D INTERACTIVE QUARTERS INVENTORY CARDS SHOWCASE - Hidden per user request
               <div className="space-y-3 pt-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
                   <div>
@@ -597,6 +597,7 @@ export default function App() {
                   ))}
                 </div>
               </div>
+              */}
 
               {/* DASHBOARD SUMMARIES */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

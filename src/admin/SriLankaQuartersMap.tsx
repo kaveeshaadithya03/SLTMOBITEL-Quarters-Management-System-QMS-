@@ -344,11 +344,62 @@ export function SriLankaQuartersMap({
     }
   }, [filteredQuarters, mapReady, selectedQuarter, mapViewMode]);
 
+  // Dedicated 2-step smooth flight animation (Zoom Out -> Zoom In) when any filter changes
+  const prevMapFilterKey = useRef<string>('');
+  const isMapInitial = useRef<boolean>(true);
+  const mapFlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!mapReady || !map) return;
+
+    const currentKey = `${districtFilter}|${rtomFilter}|${categoryFilter}|${statusFilter}|${searchQuery}|${filteredQuarters.map(q => q.id).sort().join(',')}`;
+
+    if (isMapInitial.current) {
+      isMapInitial.current = false;
+      prevMapFilterKey.current = currentKey;
+      return;
+    }
+
+    if (prevMapFilterKey.current !== currentKey) {
+      prevMapFilterKey.current = currentKey;
+
+      if (mapFlightTimer.current) clearTimeout(mapFlightTimer.current);
+
+      let targetBounds: L.LatLngBoundsExpression = sriLankaBounds;
+      let singleTarget: [number, number] | null = null;
+
+      if (districtFilter && districtCoordinates[districtFilter]) {
+        singleTarget = districtCoordinates[districtFilter];
+      } else if (filteredQuarters.length > 0) {
+        if (filteredQuarters.length === 1) {
+          singleTarget = [filteredQuarters[0].lat, filteredQuarters[0].lng];
+        } else {
+          targetBounds = filteredQuarters.map(q => [q.lat, q.lng]) as [number, number][];
+        }
+      }
+
+      // Step 1: Smooth Zoom Out to island overview
+      map.flyToBounds(sriLankaBounds, { duration: 0.75, padding: [24, 24] });
+
+      // Step 2: Smooth Zoom In to target location
+      mapFlightTimer.current = setTimeout(() => {
+        if (!mapInstance.current) return;
+        if (singleTarget) {
+          mapInstance.current.flyTo(singleTarget, 11, { duration: 1.1 });
+        } else {
+          mapInstance.current.flyToBounds(targetBounds, { duration: 1.1, padding: [36, 36], maxZoom: 12 });
+        }
+      }, 800);
+
+      return () => {
+        if (mapFlightTimer.current) clearTimeout(mapFlightTimer.current);
+      };
+    }
+  }, [mapReady, filteredQuarters, districtFilter, rtomFilter, categoryFilter, statusFilter, searchQuery]);
+
   const handleSelectDistrict = (districtName: string) => {
     setDistrictFilter(districtName);
-    if (mapInstance.current && districtCoordinates[districtName]) {
-      mapInstance.current.flyTo(districtCoordinates[districtName], 11, { duration: 1.2 });
-    }
   };
 
   const handleResetView = () => {

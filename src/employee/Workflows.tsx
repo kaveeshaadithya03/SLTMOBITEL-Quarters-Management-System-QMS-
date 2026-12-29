@@ -133,7 +133,21 @@ export function RecordList({ kind, records, profile, go, save, show, resume, ope
   return <>
     <Heading title={settings?.title || 'My applications'} action={action} />
     <Panel title={kind === 'applications' ? 'Application history' : kind === 'maintenance' ? 'Maintenance history' : kind === 'support' ? 'Ticket history' : 'Request history'}>
-      <div className="mb-4 grid items-end gap-3 sm:max-w-xl sm:grid-cols-2"><SearchBox value={query} onChange={setQuery} placeholder="Search by title or reference" /><Select label="Status" value={filter} onChange={setFilter} options={statuses} placeholder="All statuses" /></div>
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
+          <div className="flex-1 min-w-[200px]">
+            <SearchBox value={query} onChange={setQuery} placeholder="Search title or reference…" />
+          </div>
+          <div className="w-44">
+            <Select label="" value={filter} onChange={setFilter} options={statuses} placeholder="All statuses" allowEmpty />
+          </div>
+        </div>
+        {(query || filter) && (
+          <Button variant="ghost" className="text-xs! px-2.5!" onClick={() => { setQuery(''); setFilter('') }}>
+            Clear filters
+          </Button>
+        )}
+      </div>
       {shown.length ? <Table headers={['Reference', kind === 'applications' ? 'Preferred quarters' : 'Title', 'Submitted', ...(kind === 'maintenance' ? ['Category', 'Priority', 'Assigned officer', 'Est. completion'] : []), 'Status', 'Last updated', 'Actions']} rows={shown.map(r => [
         <strong key={r.id} className="text-brand">{r.id}</strong>,
         <span key={r.id} className="max-w-[200px] sm:max-w-[280px] truncate block font-semibold text-ink" title={r.title}>{r.title}</span>,

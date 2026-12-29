@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
-import { ArrowUpRight, Check, ChevronDown, Clock3, Download, FolderOpen, MapPin, Search, ShieldCheck, Sparkles, X, XCircle } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Download, FolderOpen, MapPin, Search, ShieldCheck, Sparkles, X, XCircle } from 'lucide-react'
 import { date, money } from './portal-data'
 import type { RecordItem } from './portal-data'
 
@@ -9,9 +9,9 @@ export const control = 'min-h-11 w-full rounded-xl border border-line bg-white p
 
 export function Button({ variant = 'secondary', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' }) {
   const styles = {
-    primary: 'bg-[#073b70] text-white shadow-sm hover:bg-[#00508f] hover:shadow-md active:scale-[0.99]',
-    secondary: 'border border-line bg-white text-ink hover:bg-slate-50 hover:border-blue-300 active:scale-[0.99]',
-    ghost: 'text-brand hover:bg-blue-50 active:scale-[0.99]',
+    primary: 'bg-[#0066b3] text-white shadow-sm hover:bg-[#00508f] hover:shadow-md active:scale-[0.99]',
+    secondary: 'border border-line bg-white text-ink hover:bg-blue-50/50 hover:border-blue-300 active:scale-[0.99]',
+    ghost: 'text-[#0066b3] hover:bg-blue-50 active:scale-[0.99]',
     danger: 'bg-red-700 text-white hover:bg-red-800 shadow-sm hover:shadow-md active:scale-[0.99]'
   }
   return <button type={type} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-extrabold focus-visible:outline-brand transition-all duration-200 disabled:opacity-55 ${styles[variant]} ${className}`} {...props} />
@@ -69,13 +69,13 @@ export function Select({ label, options, value, onChange, placeholder = 'Select 
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), id = useId()
   const items = allowEmpty ? ['', ...options] : options
-  return <div ref={root} className="relative grid content-start gap-1.5" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={e => {
+  return <div ref={root} className={`relative grid content-start gap-1.5 ${open ? 'z-50' : 'z-10'}`} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={e => {
     if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); trigger.current?.focus() }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) { setOpen(true); requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>('[role=option]')?.focus()); return } const buttons = [...(root.current?.querySelectorAll<HTMLButtonElement>('[role=option]') || [])]; const i = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[(i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus() }
   }}>
-    <span id={`${id}-label`} className="font-bold">{label}{required ? ' *' : ''}</span>
-    <button ref={trigger} type="button" aria-labelledby={`${id}-label ${id}-value`} aria-haspopup="listbox" aria-controls={open ? id : undefined} aria-expanded={open} className={`${control} flex items-center justify-between gap-2 text-left font-semibold`} onClick={() => setOpen(!open)}><span id={`${id}-value`}>{value || placeholder}</span><ChevronDown size={16} className="shrink-0 text-muted" /></button>
-    {open && <div id={id} role="listbox" aria-labelledby={`${id}-label`} className="absolute top-full z-30 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-line bg-white p-1 shadow-lg">{items.map(item => <button type="button" role="option" aria-selected={item === value} key={item} onClick={() => { onChange(item); setOpen(false); trigger.current?.focus() }} className="flex min-h-11 w-full items-center justify-between gap-1 rounded-lg px-3 text-left hover:bg-blue-50 focus-visible:outline-brand">{item || placeholder}{item === value && <Check size={16} />}</button>)}</div>}
+    {label && <span id={`${id}-label`} className="font-bold">{label}{required ? ' *' : ''}</span>}
+    <button ref={trigger} type="button" aria-labelledby={label ? `${id}-label ${id}-value` : `${id}-value`} aria-haspopup="listbox" aria-controls={open ? id : undefined} aria-expanded={open} className={`${control} flex items-center justify-between gap-2 text-left font-semibold`} onClick={() => setOpen(!open)}><span id={`${id}-value`}>{value || placeholder}</span><ChevronDown size={16} className="shrink-0 text-muted" /></button>
+    {open && <div id={id} role="listbox" aria-labelledby={label ? `${id}-label` : undefined} className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-2xl">{items.map(item => <button type="button" role="option" aria-selected={item === value} key={item} onClick={() => { onChange(item); setOpen(false); trigger.current?.focus() }} className="flex min-h-10 w-full items-center justify-between gap-1 rounded-lg px-3 text-left hover:bg-blue-50 focus-visible:outline-brand">{item || placeholder}{item === value && <Check size={16} />}</button>)}</div>}
   </div>
 }
 
@@ -89,8 +89,8 @@ export function Heading({ title, description, action }: { title: string; descrip
 
 export function Panel({ title, subtitle, action, children, className = '' }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`${card} min-w-0 p-5 relative overflow-hidden ${className}`}>
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#073b70]/20 via-[#0066b3]/30 to-[#00a94f]/20" />
+    <section className={`${card} min-w-0 p-5 relative ${className}`}>
+      <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#073b70]/20 via-[#0066b3]/30 to-[#00a94f]/20" />
       <div className="mb-[18px] flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div>
           <h2 className="text-[18px] font-black tracking-[-.035em] text-[#073b70]">{title}</h2>
@@ -111,68 +111,120 @@ export function Empty({ title, description, action }: { title: string; descripti
   return <div className="grid justify-items-center gap-2 rounded-xl border border-dashed border-line bg-canvas px-4 py-9 text-center"><FolderOpen className="mb-1 text-brand" /><strong>{title}</strong><p className="max-w-lg text-muted">{description}</p>{action}</div>
 }
 
-export function Table({ headers, rows }: { headers: string[]; rows: ReactNode[][] }) {
-  return (
-    <div className="overflow-x-auto rounded-xl border border-line relative">
-      <table className="w-full text-left text-sm border-collapse">
-        <thead className="bg-[#072d55] text-white">
-          <tr>
-            {headers.map((h, i) => {
-              const isActions = h.toLowerCase() === 'actions' || h.toLowerCase() === 'action'
-              return (
-                <th
-                  scope="col"
-                  key={i}
-                  className={`px-4 py-3 font-extrabold whitespace-nowrap ${
-                    isActions
-                      ? 'sticky right-0 bg-[#072d55] z-20 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.15)] border-l border-blue-900/60'
-                      : ''
-                  }`}
-                >
-                  {h}
-                </th>
-              )
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i} className="border-t border-line hover:bg-slate-50 group">
-              {r.map((cell, j) => {
-                const headerName = headers[j] || ''
-                const isActions = headerName.toLowerCase() === 'actions' || headerName.toLowerCase() === 'action'
-                const isLongCol = /description|title|quarters|reason|details|subject|category|officer|facilities|address|feature|location|notes|quarter|building/i.test(headerName)
+export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows: ReactNode[][]; pageSize?: number }) {
+  const [currentPage, setCurrentPage] = useState(1)
 
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [rows.length])
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
+  const pageIndex = Math.min(currentPage, totalPages)
+  const paginatedRows = rows.slice((pageIndex - 1) * pageSize, pageIndex * pageSize)
+
+  return (
+    <div className="space-y-3">
+      <div className="overflow-x-auto rounded-xl border border-line relative">
+        <table className="w-full text-left text-sm border-collapse">
+          <thead className="bg-[#072d55] text-white">
+            <tr>
+              {headers.map((h, i) => {
+                const isActions = h.toLowerCase() === 'actions' || h.toLowerCase() === 'action'
                 return (
-                  <td
-                    key={j}
-                    className={`px-4 py-2.5 align-middle whitespace-nowrap ${
+                  <th
+                    scope="col"
+                    key={i}
+                    className={`px-4 py-3 font-extrabold whitespace-nowrap ${
                       isActions
-                        ? 'sticky right-0 bg-white group-hover:bg-slate-50 z-10 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.08)] border-l border-line'
+                        ? 'sticky right-0 bg-[#072d55] z-20 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.15)] border-l border-blue-900/60'
                         : ''
                     }`}
                   >
-                    {typeof cell === 'string' ? (
-                      <span
-                        className={`block ${
-                          isLongCol || cell.length > 18
-                            ? 'max-w-[150px] sm:max-w-[220px] truncate align-middle'
-                            : ''
-                        }`}
-                        title={cell}
-                      >
-                        {cell}
-                      </span>
-                    ) : (
-                      cell
-                    )}
-                  </td>
+                    {h}
+                  </th>
                 )
               })}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {paginatedRows.map((r, i) => (
+              <tr key={i} className="border-t border-line hover:bg-slate-50 group">
+                {r.map((cell, j) => {
+                  const headerName = headers[j] || ''
+                  const isActions = headerName.toLowerCase() === 'actions' || headerName.toLowerCase() === 'action'
+                  const isLongCol = /description|title|quarters|reason|details|subject|category|officer|facilities|address|feature|location|notes|quarter|building/i.test(headerName)
+
+                  return (
+                    <td
+                      key={j}
+                      className={`px-4 py-2.5 align-middle whitespace-nowrap ${
+                        isActions
+                          ? 'sticky right-0 bg-white group-hover:bg-slate-50 z-10 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.08)] border-l border-line'
+                          : ''
+                      }`}
+                    >
+                      {typeof cell === 'string' ? (
+                        <span
+                          className={`block ${
+                            isLongCol || cell.length > 18
+                              ? 'max-w-[150px] sm:max-w-[220px] truncate align-middle'
+                              : ''
+                          }`}
+                          title={cell}
+                        >
+                          {cell}
+                        </span>
+                      ) : (
+                        cell
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs font-bold text-slate-700">
+          <span className="text-muted">
+            Showing <strong className="text-ink">{(pageIndex - 1) * pageSize + 1}</strong> to <strong className="text-ink">{Math.min(pageIndex * pageSize, rows.length)}</strong> of <strong className="text-ink">{rows.length}</strong> entries
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={pageIndex <= 1}
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+            >
+              <ChevronLeft size={14} /> Previous
+            </button>
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(pNum => (
+              <button
+                key={pNum}
+                type="button"
+                onClick={() => setCurrentPage(pNum)}
+                className={`grid size-8 place-items-center rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                  pNum === pageIndex
+                    ? 'bg-[#073b70] text-white shadow-xs'
+                    : 'border border-line bg-white text-slate-700 hover:bg-blue-50 hover:text-brand'
+                }`}
+              >
+                {pNum}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={pageIndex >= totalPages}
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+            >
+              Next <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

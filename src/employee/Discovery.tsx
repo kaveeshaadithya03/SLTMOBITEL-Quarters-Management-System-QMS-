@@ -45,7 +45,27 @@ function QuarterPhoto({ q, className = '', position }: { q: Quarter; className?:
   </div>
 }
 
-function GeoMap({ items, open, activeDistrict, activeRegion, searchQuery }: { items: Quarter[]; open: (q: Quarter) => void; activeDistrict?: string; activeRegion?: string; searchQuery?: string }) {
+function GeoMap({
+  items,
+  open,
+  activeDistrict,
+  activeRegion,
+  activeCategory,
+  activeStatus,
+  activeRent,
+  searchQuery,
+  onResetView,
+}: {
+  items: Quarter[]
+  open: (q: Quarter) => void
+  activeDistrict?: string
+  activeRegion?: string
+  activeCategory?: string
+  activeStatus?: string
+  activeRent?: string
+  searchQuery?: string
+  onResetView: () => void
+}) {
   const el = useRef<HTMLDivElement>(null), mapRef = useRef<L.Map | null>(null), callback = useRef(open)
   const closeTimer = useRef<number | undefined>(undefined)
   const [view, setView] = useState<'Satellite' | 'Streets'>('Satellite')
@@ -89,30 +109,65 @@ function GeoMap({ items, open, activeDistrict, activeRegion, searchQuery }: { it
     }
   }, [])
 
-  // Handle smooth animated zoom based on district, region, query or items
+  // Dedicated 2-step smooth flight animation (Zoom Out -> Zoom In) when any filter changes
+  const prevFilterKey = useRef<string>('')
+  const isInitialMount = useRef<boolean>(true)
+  const flightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
 
-    if (activeDistrict && districtBounds[activeDistrict]) {
-      map.flyToBounds(districtBounds[activeDistrict], { duration: 1.1, padding: [32, 32] })
-    } else if (activeRegion && regionBounds[activeRegion]) {
-      map.flyToBounds(regionBounds[activeRegion], { duration: 1.1, padding: [32, 32] })
-    } else if (searchQuery && items.length > 0) {
-      if (items.length === 1) {
-        map.flyTo([items[0].lat, items[0].lng], 12, { duration: 1.1 })
-      } else {
+    const currentKey = `${activeDistrict || ''}|${activeRegion || ''}|${activeCategory || ''}|${activeStatus || ''}|${activeRent || ''}|${searchQuery || ''}|${items.map(i => i.id).sort().join(',')}`
+
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      prevFilterKey.current = currentKey
+      if (items.length > 0) {
         const bounds = L.latLngBounds(items.map(i => [i.lat, i.lng]))
-        map.flyToBounds(bounds, { duration: 1.1, padding: [36, 36], maxZoom: 12 })
+        map.fitBounds(bounds, { padding: [32, 32], maxZoom: 12, animate: false })
       }
-    } else if (items.length === quarters.length) {
-      map.flyToBounds(sriLankaBounds, { duration: 1.0, padding: [24, 24] })
-    } else if (items.length > 1) {
-      const bounds = L.latLngBounds(items.map(i => [i.lat, i.lng]))
-      map.flyToBounds(bounds, { duration: 1.0, padding: [32, 32], maxZoom: 11 })
-    } else if (items.length === 1) {
-      map.flyTo([items[0].lat, items[0].lng], 11, { duration: 1.0 })
+      return
     }
+
+    if (prevFilterKey.current !== currentKey) {
+      prevFilterKey.current = currentKey
+
+      if (flightTimerRef.current) clearTimeout(flightTimerRef.current)
+
+      let targetBounds: L.LatLngBoundsExpression = sriLankaBounds
+      let singleTarget: [number, number] | null = null
+
+      if (activeDistrict && districtBounds[activeDistrict]) {
+        targetBounds = districtBounds[activeDistrict]
+      } else if (activeRegion && regionBounds[activeRegion]) {
+        targetBounds = regionBounds[activeRegion]
+      } else if (items.length > 0) {
+        if (items.length === 1) {
+          singleTarget = [items[0].lat, items[0].lng]
+        } else {
+          targetBounds = items.map(i => [i.lat, i.lng]) as [number, number][]
+        }
+      }
+
+      // Step 1: Smooth Zoom Out to island overview first
+      map.flyToBounds(sriLankaBounds, { duration: 0.8, padding: [20, 20] })
+
+      // Step 2: Smooth Zoom In to target quarters location after Zoom Out flight completes
+      flightTimerRef.current = setTimeout(() => {
+        if (!mapRef.current) return
+        if (singleTarget) {
+          mapRef.current.flyTo(singleTarget, 13, { duration: 1.1 })
+        } else {
+          mapRef.current.flyToBounds(targetBounds, { duration: 1.1, padding: [36, 36], maxZoom: 13 })
+        }
+      }, 820)
+
+      return () => {
+        if (flightTimerRef.current) clearTimeout(flightTimerRef.current)
+      }
+    }
+  }, [items, activeDistrict, activeRegion, activeCategory, activeStatus, activeRent, searchQuery])
   }, [items, activeDistrict, activeRegion, searchQuery])
 
   useEffect(() => {
@@ -161,38 +216,10 @@ function GeoMap({ items, open, activeDistrict, activeRegion, searchQuery }: { it
         })
         return
       }
-      try {
-        const [{ maplibreGL }] = await Promise.all([
-          import('@maplibre/maplibre-gl-leaflet'),
-          import('maplibre-gl/dist/maplibre-gl.css'),
-        ])
-        if (!active) return
-        const context = document.createElement('canvas').getContext('webgl2')
-        if (!context) { unavailable(); return }
-        context.getExtension('WEBGL_lose_context')?.loseContext()
-        const layer = maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', interactive: false, attributionControl: false })
-        let timeout: number | undefined
-        let credited = false
-        clearLayer = () => {
-          window.clearTimeout(timeout)
-          if (credited) { map.attributionControl.removeAttribution(openFreeMapCredit); credited = false }
-          if (!layer.getMaplibreMap()) layer.onRemove = () => { layer.getContainer()?.remove(); return layer }
-          layer.remove()
-        }
-        layer.addTo(map)
-        const gl = layer.getMaplibreMap()
-        timeout = window.setTimeout(unavailable, 12000)
-        gl.once('load', () => {
-          if (!active) return
-          window.clearTimeout(timeout)
-          map.attributionControl.addAttribution(openFreeMapCredit)
-          credited = true
-          ready('OpenFreeMap · streets')
-        })
-        gl.once('webglcontextlost', unavailable)
-      } catch {
-        unavailable()
-      }
+      const esriCredit = 'Tiles © Esri — Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, METI, TomTom'
+      raster('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', 'Esri · World Street Map', esriCredit, 19, () => {
+        raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png', 'OpenStreetMap · Streets', osmDataCredit, 19, unavailable)
+      })
     }
     if (mapKey) {
       const style = view === 'Satellite' ? 'satellite' : 'streets-v2'
@@ -254,7 +281,10 @@ function GeoMap({ items, open, activeDistrict, activeRegion, searchQuery }: { it
           <p role="status" className="text-xs text-muted">{basemap} · {items.length} quarter markers shown</p>
         </div>
       </div>
-      <div role="group" aria-label="Basemap" className="flex flex-wrap gap-1">
+      <div role="group" aria-label="Basemap" className="flex flex-wrap items-center gap-1.5">
+        <Button variant="secondary" className="px-2.5! py-1! text-xs! font-extrabold text-[#073b70] hover:bg-blue-50 cursor-pointer" title="Reset View" onClick={() => { hidePreview(); mapRef.current?.flyToBounds(sriLankaBounds, { duration: 1.1, padding: [24, 24] }); onResetView() }}>
+          <RotateCcw size={14} aria-hidden="true" /> Reset View
+        </Button>
         {basemapOptions.map(([option, Icon]) => (
           <Button key={option} variant={option === view ? 'primary' : 'secondary'} className="px-2.5! py-1! text-xs!" aria-pressed={option === view} onClick={() => { hidePreview(); if (option !== view) setView(option); else if (offline) setAttempt(n => n + 1) }}>
             <Icon size={14} aria-hidden="true" />{option}
@@ -266,11 +296,11 @@ function GeoMap({ items, open, activeDistrict, activeRegion, searchQuery }: { it
       <div ref={el} role="region" aria-label="Interactive Sri Lanka map with sample quarters locations" className="z-0 h-[420px] bg-[#e8f0f5] sm:h-[540px]" />
 
       {/* Map controls */}
-      <div role="group" aria-label="Map zoom" className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-        <Button aria-label="Zoom in" className="size-10 px-0! text-lg! shadow-sm" onClick={() => mapRef.current?.zoomIn()}>+</Button>
-        <Button aria-label="Zoom out" className="size-10 px-0! text-lg! shadow-sm" onClick={() => mapRef.current?.zoomOut()}>−</Button>
-        <Button aria-label="Show all of Sri Lanka" title="Show all of Sri Lanka" className="size-10 px-0! shadow-sm" onClick={() => mapRef.current?.flyToBounds(sriLankaBounds, { duration: 1.0, padding: [24, 24] })}>
-          <Scan size={17} aria-hidden="true" />
+      <div role="group" aria-label="Map controls" className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+        <Button aria-label="Zoom in" title="Zoom in" className="size-10 px-0! text-lg! shadow-sm" onClick={() => mapRef.current?.zoomIn()}>+</Button>
+        <Button aria-label="Zoom out" title="Zoom out" className="size-10 px-0! text-lg! shadow-sm" onClick={() => mapRef.current?.zoomOut()}>−</Button>
+        <Button aria-label="Reset Map View" title="Reset View to Sri Lanka bounds" className="h-10 px-2.5! text-xs! font-extrabold shadow-sm flex items-center gap-1 bg-white hover:bg-blue-50 text-[#073b70] cursor-pointer" onClick={() => { hidePreview(); mapRef.current?.flyToBounds(sriLankaBounds, { duration: 1.1, padding: [24, 24] }); onResetView() }}>
+          <RotateCcw size={15} aria-hidden="true" /> Reset View
         </Button>
         {touchMap && <Button aria-label="Pan map with one finger" aria-pressed={touchPan} variant={touchPan ? 'primary' : 'secondary'} className="size-10 px-0! shadow-sm" onClick={() => {
           const dragging = mapRef.current?.dragging
@@ -414,7 +444,7 @@ export function Discovery({ mode, go, favourites, comparison, toggleFavourite, t
   const visible = results.slice((Math.min(page, pageCount) - 1) * 6, Math.min(page, pageCount) * 6)
 
   return <>
-    {/* SLT MOBITEL Corporate Brand Banner */}
+    {/* SLT MOBITEL Corporate Brand Banner (Hidden)
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#004785] via-[#0066b3] to-[#00a94f] p-4 text-white shadow-md">
       <div className="flex items-center gap-3">
         <div className="grid size-11 place-items-center rounded-xl bg-white/15 backdrop-blur-md text-xl font-bold">
@@ -434,6 +464,7 @@ export function Discovery({ mode, go, favourites, comparison, toggleFavourite, t
         </span>
       </div>
     </div>
+    */}
 
     <Heading
       title={mode === 'quarters' ? 'Quarters Discovery' : mode === 'favourites' ? 'Favourite Quarters' : 'Compare Quarters'}
@@ -534,7 +565,7 @@ export function Discovery({ mode, go, favourites, comparison, toggleFavourite, t
           /* Split View: Left Map, Right Cards List */
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
             <div className="min-w-0">
-              <GeoMap items={results} open={openQuarterDetails} activeDistrict={district} activeRegion={region} searchQuery={query} />
+              <GeoMap items={results} open={openQuarterDetails} activeDistrict={district} activeRegion={region} activeCategory={category} activeStatus={status} activeRent={rent} searchQuery={query} onResetView={clear} />
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted px-1">
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {['Available', 'Allocated', 'Maintenance'].map(label => (
@@ -543,7 +574,6 @@ export function Discovery({ mode, go, favourites, comparison, toggleFavourite, t
                     </span>
                   ))}
                 </div>
-                <span>Click pin or card for full details & application</span>
               </div>
             </div>
 

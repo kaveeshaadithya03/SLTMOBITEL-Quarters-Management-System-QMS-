@@ -281,7 +281,7 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
         </Panel>
       </div>
 
-      {/* Monthly Rental Deduction Summary & Visual Breakdown (Spans 2 columns cleanly) */}
+      {/* Monthly Rental Deduction Summary & Visual Breakdown (Hidden)
       <Panel title="Monthly rental deduction summary & category rules" className="lg:col-span-2" action={<TextLink onClick={()=>go('payments')}>Payment history</TextLink>}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-4">
           <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-4 relative overflow-hidden shadow-xs hover:border-blue-300 transition-all">
@@ -339,7 +339,6 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
           </div>
         </div>
 
-        {/* Creative Rental Deduction Trend & Log Card */}
         <div className="rounded-2xl border border-line p-5 bg-gradient-to-br from-white via-[#f8fafc] to-[#f0f7ff] shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
             <div>
@@ -366,11 +365,9 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
                 const isCurrent = idx === recentPayments.length - 1
                 return (
                   <div key={p.id} className="flex-1 flex flex-col items-center justify-end h-full group relative">
-                    {/* Amount Tooltip Badge */}
                     <div className="mb-2 rounded-lg bg-[#073b70] px-2 py-1 text-[11px] font-extrabold text-white shadow-md transition-all group-hover:scale-110">
                       {money(amount)}
                     </div>
-                    {/* Visual Pillar Container */}
                     <div className="w-full max-w-[56px] rounded-2xl bg-canvas p-1 border border-line shadow-inner flex flex-col justify-end h-full">
                       <div
                         style={{ height: `${heightPct}%` }}
@@ -381,7 +378,6 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
                         }`}
                       />
                     </div>
-                    {/* Month Label */}
                     <span className="mt-2 text-xs font-extrabold text-slate-700">
                       {date(p.month, { month: 'short' })}
                     </span>
@@ -402,6 +398,7 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
           </div>
         </div>
       </Panel>
+      */}
     </div>
   </>
 }

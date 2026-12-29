@@ -191,9 +191,29 @@ export const X = (p: IconProps) => (
   </SvgIcon>
 );
 
+export const ChevronLeft = (p: IconProps) => (
+  <SvgIcon {...p}>
+    <path d="m15 18-6-6 6-6" />
+  </SvgIcon>
+);
+
+export const ChevronsLeft = (p: IconProps) => (
+  <SvgIcon {...p}>
+    <path d="m11 17-5-5 5-5" />
+    <path d="m18 17-5-5 5-5" />
+  </SvgIcon>
+);
+
 export const ChevronRight = (p: IconProps) => (
   <SvgIcon {...p}>
     <path d="m9 18 6-6-6-6" />
+  </SvgIcon>
+);
+
+export const ChevronsRight = (p: IconProps) => (
+  <SvgIcon {...p}>
+    <path d="m6 17 5-5-5-5" />
+    <path d="m13 17 5-5-5-5" />
   </SvgIcon>
 );
 

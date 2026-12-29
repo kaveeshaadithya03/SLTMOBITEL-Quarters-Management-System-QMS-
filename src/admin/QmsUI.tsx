@@ -44,7 +44,7 @@ import {
 export const card = "rounded-2xl border border-line bg-white shadow-[0_1px_3px_#073b700f] transition-shadow hover:shadow-[0_6px_18px_#073b7012]";
 export const control = "min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-brand";
 export const buttonStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3.5 text-sm font-extrabold text-ink transition-colors hover:bg-canvas focus-visible:outline-brand disabled:opacity-55";
-export const primaryStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#00508f] focus-visible:outline-brand disabled:opacity-55";
+export const primaryStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0066b3] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#00508f] focus-visible:outline-brand disabled:opacity-55";
 export const inputStyle = control;
 
 export function Button({
@@ -54,9 +54,9 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   const styles = {
-    primary: "bg-brand text-white hover:bg-[#00508f]",
+    primary: "bg-[#0066b3] text-white hover:bg-[#00508f]",
     secondary: "border border-line bg-white text-ink hover:bg-canvas",
-    ghost: "text-brand hover:bg-blue-50",
+    ghost: "text-[#0066b3] hover:bg-blue-50",
     danger: "bg-red-700 text-white hover:bg-red-800",
   };
   return (
@@ -247,11 +247,15 @@ export function Brand({ rail = false }: { rail?: boolean }) {
     );
   }
   return (
-    <span className="inline-flex min-w-0 items-center gap-2 @min-[460px]/portal:gap-3">
-      <img src={brandLogo} alt="SLT QMS" className="aspect-[2.05] w-12 shrink-0 rounded-lg object-cover @min-[360px]/portal:w-19 @min-[460px]/portal:w-24 @min-[840px]/portal:w-32" />
+    <span className="inline-flex min-w-0 items-center gap-3">
+      <img
+        src={brandLogo}
+        alt="SLTMOBITEL"
+        className="h-10 sm:h-12 md:h-14 w-auto max-w-[160px] sm:max-w-[200px] shrink-0 object-contain drop-shadow-xs"
+      />
       <span className="grid min-w-0 leading-tight">
-        <strong className="truncate text-sm font-extrabold tracking-tight text-[#073b70]">Admin Portal</strong>
-        <span className="mt-0.5 hidden truncate text-sm font-semibold text-muted @min-[500px]/portal:block">Quarters Management System</span>
+        <strong className="truncate text-base sm:text-lg font-black tracking-tight text-[#073b70]">Admin Portal</strong>
+        <span className="mt-0.5 hidden truncate text-xs font-extrabold text-muted sm:block">Quarters Management System</span>
       </span>
     </span>
   );

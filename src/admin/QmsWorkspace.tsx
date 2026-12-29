@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Megaphone,
   Send,
@@ -38,6 +38,10 @@ import {
   UserRound,
   Building2,
   Wallet,
+  ChevronLeft,
+  ChevronsLeft,
+  ChevronRight,
+  ChevronsRight,
 } from "./icons";
 import { Badge, Button, card, control, CustomSelect, Dialog, Field, Area, Facts, Heading, Panel } from "./QmsUI";
 import { dateLabel, localDate, money, seed } from "./qmsData";
@@ -237,8 +241,13 @@ export function Table({
   actions?: (row: Row) => React.ReactNode;
   group?: (row: Row) => string;
 }) {
-  const [limit, setLimit] = useState(15);
+  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
   const [isCompact, setIsCompact] = useState(false);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [rows.length, pageSize]);
 
   if (!rows.length) {
     return (
@@ -249,7 +258,13 @@ export function Table({
     );
   }
 
-  const sections = Array.from(new Set(rows.slice(0, limit).map((row) => group?.(row) || "")));
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const page = Math.min(currentPage, totalPages);
+  const startIndex = (page - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, rows.length);
+  const visibleRows = rows.slice(startIndex, endIndex);
+
+  const sections = Array.from(new Set(visibleRows.map((row) => group?.(row) || "")));
 
   return (
     <div className={`${card} overflow-hidden space-y-0 shadow-md border-blue-200/60`}>
@@ -292,8 +307,7 @@ export function Table({
                   </th>
                 </tr>
               )}
-              {rows
-                .slice(0, limit)
+              {visibleRows
                 .filter((row) => (group?.(row) || "") === sec)
                 .map((row, idx) => {
                   const hasVariance = (row.variance && Number(row.variance) !== 0) || (row.varianceLKR && Number(row.varianceLKR) !== 0) || (row.expectedDeduction && row.postedDeduction && row.expectedDeduction !== row.postedDeduction);
@@ -356,14 +370,117 @@ export function Table({
           ))}
         </table>
       </div>
-      {rows.length > limit && (
-        <div className="flex justify-between items-center px-4 py-3 border-t border-line bg-slate-50 text-xs text-muted font-bold">
-          <span>Showing {limit} of {rows.length} records</span>
-          <Button variant="secondary" className="text-xs! py-1! px-3!" onClick={() => setLimit(limit + 15)}>
-            Load More Records ({rows.length - limit} remaining)
-          </Button>
+
+      {/* Table Pagination Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-line bg-slate-50 text-xs font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-slate-600 font-bold">
+            Showing <strong className="text-[#073b70] font-black">{rows.length > 0 ? startIndex + 1 : 0}</strong> to{" "}
+            <strong className="text-[#073b70] font-black">{endIndex}</strong> of{" "}
+            <strong className="text-[#073b70] font-black">{rows.length}</strong> records
+          </span>
+          <div className="flex items-center gap-1.5 border-l border-line pl-3">
+            <span className="text-slate-500 font-bold text-[11px] hidden sm:inline">Rows per page:</span>
+            <select
+              aria-label="Rows per page"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="rounded-lg border border-line bg-white px-2 py-1 text-xs font-extrabold text-[#073b70] shadow-2xs focus:border-brand focus:outline-none cursor-pointer"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={15}>15</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
         </div>
-      )}
+
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              aria-label="First Page"
+              disabled={page <= 1}
+              onClick={() => setCurrentPage(1)}
+              className="grid size-8 place-items-center rounded-lg border border-line bg-white text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronsLeft size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Previous Page"
+              disabled={page <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="flex h-8 items-center gap-1 px-2.5 rounded-lg border border-line bg-white text-xs font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronLeft size={15} />
+              <span className="hidden sm:inline">Prev</span>
+            </button>
+
+            <div className="flex items-center gap-1 px-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+                .reduce<(number | string)[]>((acc, p, idx, arr) => {
+                  if (idx > 0 && (p as number) - (arr[idx - 1] as number) > 1) {
+                    acc.push(`dots-${p}`);
+                  }
+                  acc.push(p);
+                  return acc;
+                }, [])
+                .map((item) => {
+                  if (typeof item === "string") {
+                    return (
+                      <span key={item} className="px-1 text-slate-400 select-none">
+                        …
+                      </span>
+                    );
+                  }
+                  const isCurrent = item === page;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-current={isCurrent ? "page" : undefined}
+                      onClick={() => setCurrentPage(item)}
+                      className={`grid size-8 place-items-center rounded-lg text-xs font-black transition-all cursor-pointer ${
+                        isCurrent
+                          ? "bg-[#073b70] text-white shadow-xs ring-1 ring-[#073b70]"
+                          : "border border-line bg-white text-slate-700 hover:bg-blue-50 hover:text-[#073b70]"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next Page"
+              disabled={page >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="flex h-8 items-center gap-1 px-2.5 rounded-lg border border-line bg-white text-xs font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight size={15} />
+            </button>
+            <button
+              type="button"
+              aria-label="Last Page"
+              disabled={page >= totalPages}
+              onClick={() => setCurrentPage(totalPages)}
+              className="grid size-8 place-items-center rounded-lg border border-line bg-white text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            >
+              <ChevronsRight size={16} />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -3539,30 +3656,6 @@ export function WorkspacePage({ page, quarters, workspace, navigate, selectedUni
   if (page === "Property Register") {
     return (
       <div className="space-y-4 font-sans">
-        {/* Beautiful Header Card with SLT Theme & Stats Summary (No button inside card) */}
-        <div className={`${card} relative overflow-hidden p-6 md:p-7 bg-gradient-to-br from-[#062b50] via-[#07528e] to-[#08734d] text-white flex flex-wrap justify-between items-center gap-5 shadow-xl border-blue-400/30`}>
-          <div className="space-y-1">
-            <span className="text-xs font-extrabold tracking-widest text-[#5ce09b] uppercase block">SLTMOBITEL Master Quarters Property Register</span>
-            <h3 className="text-xl font-extrabold text-white">All-Island Quarters Assets Directory</h3>
-            <p className="text-xs text-blue-100 font-medium">All-island inventory of SLT owned and managed accommodation properties across Sri Lanka.</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-[110px] p-3 bg-white/10 rounded-xl border border-white/20 text-center backdrop-blur-sm">
-              <span className="text-xs text-blue-100 font-bold block">Total Properties</span>
-              <strong className="text-lg font-extrabold text-white">{quarters.length}</strong>
-            </div>
-            <div className="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
-              <span className="text-xs text-blue-100 font-bold block">Total Units</span>
-              <strong className="text-lg font-extrabold text-[#5ce09b]">{quarters.reduce((s, q) => s + q.units, 0)}</strong>
-            </div>
-            <div className="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
-              <span className="text-xs text-blue-100 font-bold block">Available Units</span>
-              <strong className="text-lg font-extrabold text-amber-300">{quarters.reduce((s, q) => s + q.available, 0)}</strong>
-            </div>
-          </div>
-        </div>
-
         {/* Toolbar with search, view toggle and export controls */}
         <div className="sticky top-[72px] z-20 card p-4 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur-md shadow-sm">
           <div className="flex min-w-0 flex-wrap items-center gap-2">

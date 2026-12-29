@@ -39,10 +39,14 @@ function Brand({ rail = false }: { rail?: boolean }) {
   }
   return (
     <span className="inline-flex min-w-0 items-center gap-3">
-      <img src={headerLogo} alt="SLT QMS" className="aspect-[2.05] w-24 shrink-0 rounded-lg object-contain sm:w-32" />
-      <span className="grid leading-tight">
-        <strong className="text-[15px] font-extrabold tracking-tight text-[#073b70]">Employee Portal</strong>
-        <span className="mt-0.5 text-xs font-semibold text-muted">Quarters Management System</span>
+      <img
+        src={headerLogo}
+        alt="SLTMOBITEL"
+        className="h-10 sm:h-12 md:h-14 w-auto max-w-[160px] sm:max-w-[200px] shrink-0 object-contain drop-shadow-xs"
+      />
+      <span className="grid min-w-0 leading-tight">
+        <strong className="truncate text-base sm:text-lg font-black tracking-tight text-[#073b70]">Employee Portal</strong>
+        <span className="mt-0.5 hidden truncate text-xs font-extrabold text-muted sm:block">Quarters Management System</span>
       </span>
     </span>
   )
@@ -219,7 +223,7 @@ export default function App() {
   const [signedIn, setSignedIn] = useState(() => getRoute() !== 'login' && sessionStorage.getItem('slt-signed-out') !== 'yes')
   const currentNavGroup = employeeNavGroups.find(g => g.ids.includes(getRoute() as string))
   const [drawer, setDrawer] = useState(false)
-  const [openSection, setOpenSection] = useState<string | null>(currentNavGroup?.label || 'Quarters Discovery')
+  const [openSection, setOpenSection] = useState<string | null>(null)
   const [menu, setMenu] = useState<'notices' | 'profile' | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -228,7 +232,7 @@ export default function App() {
   const [hoverSection, setHoverSection] = useState<string | null>(null)
   const [navHovered, setNavHovered] = useState(false)
   const hoverTimer = useRef<number | undefined>(undefined), drawerTrigger = useRef<HTMLButtonElement>(null)
-  const section = hoverSection || openSection
+  const section = openSection
 
   const stopHover = () => window.clearTimeout(hoverTimer.current)
   const resetNavigation = () => { stopHover(); setHoverSection(null); setDrawer(false); setNavHovered(false) }
@@ -261,13 +265,6 @@ export default function App() {
   const [docView, setDocView] = useState('')
 
   useEffect(() => { return () => { if (avatar.startsWith('blob:')) URL.revokeObjectURL(avatar) } }, [avatar])
-
-  useEffect(() => {
-    const group = employeeNavGroups.find(g => g.ids.includes(route as string))
-    if (group) {
-      setOpenSection(group.label)
-    }
-  }, [route])
 
   useEffect(() => {
     const onHash = () => { setRoute(getRoute()); setMenu(null); resetNavigation(); setRecordView(null); setDocView('') }
@@ -404,11 +401,11 @@ export default function App() {
               const GroupIcon = group.icon
               const active = group.ids.includes(route as string)
               return <button key={group.label} id={`nav-group-${group.label}`} type="button" title={group.label} aria-label={group.label} aria-controls="section-navigation" aria-expanded={section === group.label}
-                onPointerEnter={e => { if (e.pointerType === 'mouse' && !drawer && !document.getElementById('section-navigation')?.contains(document.activeElement)) { stopHover(); hoverTimer.current = window.setTimeout(() => setHoverSection(group.label), 90) } }}
+                onPointerEnter={stopHover}
                 onPointerLeave={stopHover}
-                onClick={e => { stopHover(); setHoverSection(null); setOpenSection(openSection === group.label ? null : group.label); if (e.detail === 0 && openSection !== group.label) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#section-navigation nav button')?.focus({ preventScroll: true })) }}
+                onClick={e => { stopHover(); setHoverSection(null); setOpenSection(prev => prev === group.label ? null : group.label); if (!group.ids.includes(route as string)) { go(group.ids[0] as Page) } }}
                 onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); stopHover(); setHoverSection(null); setOpenSection(group.label); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#section-navigation nav button')?.focus({ preventScroll: true })) } }}
-                className={`group relative flex min-h-12 w-full items-center ${navHovered ? 'px-3 justify-start gap-3' : 'justify-center'} rounded-xl focus-visible:outline-offset-[-3px] motion-safe:transition-all ${active ? 'bg-linear-to-br from-[#067747] to-[#056758] text-white shadow-sm' : 'text-blue-50 hover:bg-white/15 hover:text-white'} ${section === group.label ? 'ring-1 ring-inset ring-white/70' : ''}`}>
+                className={`group relative flex min-h-12 w-full items-center ${navHovered ? 'px-3 justify-start gap-3' : 'justify-center'} rounded-xl focus-visible:outline-offset-[-3px] motion-safe:transition-all ${active ? 'bg-linear-to-br from-[#067747] to-[#056758] text-white shadow-sm' : 'text-[#d0e6ff] hover:bg-white/15 hover:text-white'} ${section === group.label ? 'ring-1 ring-inset ring-white/70' : ''}`}>
                 <GroupIcon size={21} strokeWidth={1.9} className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110" />
                 {navHovered && <span className="text-xs font-bold truncate whitespace-nowrap transition-opacity duration-200">{group.label}</span>}
                 {active && <span className="absolute left-0 top-3 h-6 w-[3px] rounded-r-full bg-[#6ee7a7]" />}
