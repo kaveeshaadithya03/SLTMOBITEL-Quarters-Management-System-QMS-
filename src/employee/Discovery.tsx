@@ -168,7 +168,6 @@ function GeoMap({
       }
     }
   }, [items, activeDistrict, activeRegion, activeCategory, activeStatus, activeRent, searchQuery])
-  }, [items, activeDistrict, activeRegion, searchQuery])
 
   useEffect(() => {
     const map = mapRef.current
