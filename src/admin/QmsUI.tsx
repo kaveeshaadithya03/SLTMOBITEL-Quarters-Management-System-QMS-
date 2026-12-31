@@ -238,28 +238,29 @@ export const adminNavGroups: { label: string; icon: any; pages: [string, any][] 
 
 export function Brand({ rail = false }: { rail?: boolean }) {
   const [headerLogoFailed, setHeaderLogoFailed] = useState(false);
-  const headerLogo = `${import.meta.env.BASE_URL}slt-logo.png`;
+  const headerLogo = `${import.meta.env.BASE_URL}sltmobitel-logo.webp`;
   const navLogo = `${import.meta.env.BASE_URL}admin-brand-logo.png`;
+  const railFallbackLogo = `${import.meta.env.BASE_URL}slt-logo.png`;
 
   if (rail) {
     return (
       <span className="grid justify-items-center gap-1">
         <span className="relative h-9 w-8 overflow-hidden rounded-md">
-          <img src={navLogo} alt="SLT QMS" className="absolute -top-9 -left-1 size-32 max-w-none" onError={(e) => { e.currentTarget.src = headerLogo; }} />
+          <img src={navLogo} alt="SLT QMS" className="absolute -top-9 -left-1 size-32 max-w-none" onError={(e) => { e.currentTarget.src = railFallbackLogo; }} />
         </span>
       </span>
     );
   }
   return (
     <span className="flex min-w-0 items-center gap-2 sm:gap-3">
-      <span className="relative grid h-10 w-28 shrink-0 place-items-center sm:w-32 lg:w-36">
+      <span className="relative grid h-12 w-28 shrink-0 place-items-center sm:h-14 sm:w-32 lg:w-36">
         {headerLogoFailed ? (
           <span className="text-sm font-extrabold text-[#073b70]">SLT QMS</span>
         ) : (
           <img
             src={headerLogo}
             alt="SLT QMS"
-            className="h-9 sm:h-10 w-auto max-w-full object-contain"
+            className="h-12 w-auto max-w-full object-contain sm:h-14"
             onError={() => setHeaderLogoFailed(true)}
           />
         )}

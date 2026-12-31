@@ -27,7 +27,7 @@ function getRoute(): Route {
 
 function Brand({ rail = false }: { rail?: boolean }) {
   const [headerLogoFailed, setHeaderLogoFailed] = useState(false)
-  const headerLogo = `${import.meta.env.BASE_URL}slt-logo.png`
+  const headerLogo = `${import.meta.env.BASE_URL}sltmobitel-logo.webp`
   const navLogo = `${import.meta.env.BASE_URL}admin-brand-logo.png`
   if (rail) {
     return (
@@ -40,14 +40,14 @@ function Brand({ rail = false }: { rail?: boolean }) {
   }
   return (
     <span className="flex min-w-0 items-center gap-2 sm:gap-3">
-      <span className="relative flex h-10 sm:h-12 w-auto shrink-0 items-center overflow-hidden py-1">
+      <span className="relative flex h-12 sm:h-14 w-28 sm:w-32 shrink-0 items-center">
         {headerLogoFailed ? (
           <span className="text-sm font-extrabold text-[#073b70]">SLT QMS</span>
         ) : (
           <img
             src={headerLogo}
             alt="SLT QMS"
-            className="h-9 sm:h-11 w-auto object-contain max-w-[150px] drop-shadow-xs"
+            className="h-12 sm:h-14 w-auto max-w-full object-contain drop-shadow-xs"
             onError={() => setHeaderLogoFailed(true)}
           />
         )}

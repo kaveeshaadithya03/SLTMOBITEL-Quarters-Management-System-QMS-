@@ -26,6 +26,14 @@ export const defaultDrivePdfs: PdfDocument[] = [
     driveUrl: 'https://drive.google.com/file/d/1qG1zyVLfevlTG5am69Nz8b6luPNtzhCK/view?usp=sharing',
     description: 'User Discussion Questions & Policy Directives including 5%, 10%, and 12% rental rules and mandatory Chief Approval hierarchy.',
     portalTarget: 'Both'
+  },
+  {
+    id: 'slt-qms-report',
+    title: 'SLT -  QMS Report.pdf',
+    category: 'BRD & System',
+    driveUrl: 'https://drive.google.com/file/d/1Xx9B6rxZJDPZn5EOoOuhiqOidBrTATTK/view?usp=sharing',
+    description: 'Project report describing the QMS background, Admin Portal, Employee Portal, workflows and interface designs.',
+    portalTarget: 'Both'
   }
 ]
 

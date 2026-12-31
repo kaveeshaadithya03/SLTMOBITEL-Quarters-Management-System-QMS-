@@ -16,7 +16,7 @@ export const defaultDriveVideos: VideoItem[] = [
     id: 'vid-qms-system-walkthrough',
     title: 'SLT Quarters Management System Complete Walkthrough Video',
     category: 'System Demo',
-    driveUrl: 'https://drive.google.com/file/d/1XseJwK8BEo5_2reWHgMQh2Y2zGZFbnWv/view?usp=sharing',
+    driveUrl: 'https://drive.google.com/file/d/1tPTcq1rVcgysTKA2v45PS3qJXxrxyT4w/view?usp=sharing',
     duration: '04:45',
     description: 'Comprehensive video demonstration covering employee application submission, 6-stage mandatory Chief approval chain, quarters allocation, and rental deduction processing.'
   }

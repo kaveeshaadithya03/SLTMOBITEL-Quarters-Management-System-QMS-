@@ -144,11 +144,11 @@ function FlowNode({
 function ApprovalDiagram() {
   const stages = [
     ["Application Lodgement", "Employee submits application"],
-    ["HR Verification", "Eligibility and employee details"],
-    ["Regional Review", "RTOM review"],
-    ["DGM – ER & IR Review", "Management review"],
-    ["Chief Approval", "Mandatory approval stage"],
-    ["Allocation & Agreement", "Unit allocation and agreement"],
+    ["Administrator Review", "Administrator reviews the application"],
+    ["Approval Decision", "Application proceeds through required approval levels"],
+    ["Pending / Waiting List", "Application may remain pending or be wait-listed"],
+    ["Approved", "Required approval decision is recorded"],
+    ["Allocation Management", "Administrator manages the allocation"],
   ];
 
   return (
@@ -156,7 +156,7 @@ function ApprovalDiagram() {
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h3 className="font-bold text-[#092C50]">Quarters Application Approval Workflow</h3>
-          <p className="mt-1 text-xs text-slate-500">Illustrative workflow for documentation</p>
+          <p className="mt-1 text-xs text-slate-500">Flow summarized from the report's approval and allocation diagram</p>
         </div>
         <Workflow className="text-[#008B76]" />
       </div>
@@ -171,11 +171,6 @@ function ApprovalDiagram() {
                 <div className="text-sm font-bold text-[#092C50]">{stage[0]}</div>
                 <div className="mt-1 text-xs text-slate-500">{stage[1]}</div>
               </div>
-              {index === 4 && (
-                <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">
-                  Mandatory
-                </span>
-              )}
             </div>
             {index !== stages.length - 1 && (
               <div className="ml-[15px] h-4 border-l-2 border-dashed border-slate-300" />
@@ -184,9 +179,10 @@ function ApprovalDiagram() {
         ))}
       </div>
       <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-        Note: This is a proposed documentation sequence based on the available
-        project requirements. Confirm the final approval order and responsible
-        authorities against the approved SLT authority matrix.
+        The report shows administrator review followed by an approval decision,
+        with pending or waiting-list outcomes and allocation after approval.
+        Confirm the active approval levels and responsible authorities against
+        SLT policy before using this as an operational procedure.
       </p>
     </div>
   );
@@ -613,10 +609,9 @@ function FunctionalRequirements() {
           <div>
             <div className="text-sm font-bold text-amber-900">Requirement validation note</div>
             <p className="mt-1 text-xs leading-5 text-amber-800">
-              These entries are a structured draft for the documentation hub.
-              Confirm each requirement against the approved BRD, discussion
-              decisions and actual implemented features before treating this
-              list as the final approved requirements baseline.
+              These entries summarize functions described in the supplied
+              project report. Confirm them against approved SLT policy and the
+              implemented system before treating them as an acceptance baseline.
             </p>
           </div>
         </div>
@@ -637,42 +632,44 @@ function ChapterContent({ id }: { id: string }) {
           <SectionTitle
             eyebrow="Documentation"
             title="Document Control"
-            description="Document identification, ownership, version history and approval information."
+            description="Reference information for this online guide and the supplied 57-page QMS project report."
           />
           <DataTable
             headers={["Field", "Details"]}
             rows={[
               ["System Name", "SLTMOBITEL Quarters Management System"],
-              ["Document Type", "System Documentation"],
-              ["Document Version", "1.0 – Production Release"],
-              ["Prepared For", "SLT / SLTMOBITEL"],
+              ["Source Document", "Sri Lanka Telecom Quarters Management System (QMS – SLT) project report"],
+              ["Source Coverage", "57 pages; Employee Portal and Admin Portal, workflows, module descriptions and UI figures"],
+              ["Prepared For", "Sri Lanka Telecom (SLT)"],
               ["Project Supervisor", "Kalindu Lakshan"],
               [
-                "Development Team",
+                "Project Team",
                 <div key="team" className="space-y-1">
-                  <div><strong>Intern ID: 4195</strong> — Kaveesha Adithya</div>
-                  <div><strong>Intern ID: 4197</strong> — Raminthi Nevanja</div>
+                  <div>Raminthi Nevanja</div>
+                  <div>Kaveesha Adithya</div>
                 </div>
               ],
-              ["System Scope", "Employee Portal and Admin Portal"],
-              ["Document Status", "Approved & Verified"],
+              ["Guide Status", "Reference guide based on the supplied project report"],
             ]}
           />
           <SectionTitle
             eyebrow="Version History"
             title="Revision Records"
-            description="Maintain a record of documentation updates."
+            description="Source and scope of this documentation view."
           />
           <DataTable
-            headers={["Version", "Description", "Status"]}
+            headers={["Record", "Description", "Status"]}
             rows={[
-              ["1.0", "Initial documentation structure", "Draft"],
-              ["1.1", "Requirements and diagrams update", "Draft"],
+              ["Source", "Sri Lanka Telecom Quarters Management System project report", "Reference"],
+              ["Online guide", "Portal modules, report-based workflow and rental categories", "Updated"],
             ]}
           />
-          <InfoCard icon={CheckCircle2} title="Document Approval" color="green">
-            The document should be reviewed by the relevant project stakeholders
-            and approved according to the organization's documentation process.
+          <InfoCard icon={CircleHelp} title="How to use this guide" color="orange">
+            The source report describes a proposed system and Figma-designed portal
+            interfaces. This guide summarizes that design reference; it does not
+            confirm that every screen, policy, integration or workflow is live
+            in a production environment. Confirm operational rules with SLT
+            before use.
           </InfoCard>
         </>
       );
@@ -699,11 +696,11 @@ function ChapterContent({ id }: { id: string }) {
             </InfoCard>
             <InfoCard icon={ClipboardList} title="Objectives">
               <ul className="list-disc space-y-1 pl-5">
-                <li>Centralize quarters information.</li>
-                <li>Support structured application processing.</li>
-                <li>Improve application status visibility.</li>
-                <li>Support management reporting.</li>
-                <li>Maintain relevant activity records.</li>
+                <li>Centralize information about SLT-owned and rented accommodation.</li>
+                <li>Simplify quarters applications and support allocation management.</li>
+                <li>Organize maintenance requests and progress tracking.</li>
+                <li>Improve property and inventory management.</li>
+                <li>Improve access to accommodation records and communication.</li>
               </ul>
             </InfoCard>
             <InfoCard icon={Users} title="Target Users" color="purple">
@@ -749,32 +746,35 @@ function ChapterContent({ id }: { id: string }) {
           <SectionTitle
             eyebrow="Chapter 03"
             title="System Scope and Boundaries"
-            description="The system scope describes the main business areas covered by the proposed solution."
+            description="The report defines two connected portals for SLT-owned and rented accommodation management."
           />
           <div className="grid gap-4 md:grid-cols-2">
             <InfoCard icon={CheckCircle2} title="Included in Scope" color="green">
               <ul className="list-disc space-y-2 pl-5">
-                <li>Employee and administrator access.</li>
-                <li>Quarters and unit information management.</li>
-                <li>Availability and condition status management.</li>
-                <li>Employee application submission and tracking.</li>
-                <li>Application verification and approval workflow.</li>
-                <li>Allocation and agreement information.</li>
-                <li>Rental and payroll-related records.</li>
-                <li>Notifications, reports and audit information.</li>
+                <li>Property, quarter, unit and inventory records.</li>
+                <li>Employee quarters discovery, applications and status tracking.</li>
+                <li>Approval, waiting-list and allocation management.</li>
+                <li>Accommodation, agreement and rental information.</li>
+                <li>Rental deductions, payroll and reconciliation.</li>
+                <li>Maintenance and renovation requests.</li>
+                <li>Notifications, reports, access control and audit logs.</li>
               </ul>
             </InfoCard>
-            <InfoCard icon={CircleHelp} title="Items Requiring Confirmation" color="orange">
+            <InfoCard icon={CircleHelp} title="What the report does not establish" color="orange">
               <ul className="list-disc space-y-2 pl-5">
-                <li>Final approval authority matrix.</li>
-                <li>Official eligibility calculation rules.</li>
-                <li>Approved rental calculation policy.</li>
-                <li>Payroll integration method.</li>
-                <li>Official document retention periods.</li>
-                <li>Production deployment and security standards.</li>
+                <li>Production deployment status or live system behavior.</li>
+                <li>Database schema, APIs or infrastructure implementation.</li>
+                <li>Final authority for approval and policy decisions.</li>
+                <li>Whether payroll or email integrations are operational.</li>
+                <li>Operational service levels and records-retention periods.</li>
               </ul>
             </InfoCard>
           </div>
+          <p className="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-5 text-blue-900">
+            The report states that Figma was used to represent portal layouts,
+            navigation and intended functionality. Treat these descriptions as
+            design references unless separately confirmed against a live system.
+          </p>
         </>
       );
 
@@ -910,22 +910,27 @@ function ChapterContent({ id }: { id: string }) {
             description="Main interface areas and the purpose of each module."
           />
           <DataTable
-            headers={["Portal", "Module", "Main Functions"]}
+            headers={["Portal", "Report section", "Functions covered in the report"]}
             rows={[
-              ["Employee", "Dashboard", "Personal overview, application status and relevant notifications."],
-              ["Employee", "Quarters Discovery", "Search, filter and explore available quarters."],
-              ["Employee", "Applications", "Submit applications and track progress."],
-              ["Employee", "My Allocation", "View allocation and agreement information."],
-              ["Employee", "Notifications", "View relevant system updates."],
-              ["Admin", "Dashboard", "Administrative overview and summary information."],
-              ["Admin", "Quarters Inventory", "Manage quarters, buildings and units."],
-              ["Admin", "Approvals Hub", "Review and process assigned application stages."],
-              ["Admin", "Finance & Payroll", "Review rental and deduction-related information."],
-              ["Admin", "Reports", "View relevant management reports."],
-              ["Admin", "Audit Logs", "Review recorded system activities."],
-              ["Admin", "Access Control", "Manage authorized user access."],
+              ["Admin", "Overview", "Dashboard, Sri Lanka Quarters Map, Analytics & Reports."],
+              ["Admin", "Property & Inventory", "Quarters / Units, Property Register, Buildings, Floors, Categories, Availability, Inventory Verification and Regional Management."],
+              ["Admin", "Approvals & Allocation", "Approvals, priority and approval-level configuration, Chief Approval Monitoring, workflow configuration, Waiting List and Allocation Management."],
+              ["Admin", "Finance & Payroll", "Rental categories and rates, calculation preview, deduction ledger, executive and non-executive payroll, and reconciliation."],
+              ["Admin", "Notifications & RTOM", "Notifications, email templates and history, and regional coordination."],
+              ["Admin", "Governance & Control", "Audit Logs, Access Control, User Management and System Configuration."],
+              ["Employee", "Dashboard", "Accommodation overview, application progress, maintenance requests and notifications."],
+              ["Employee", "Quarters Discovery", "Available quarters, favourites, comparison, and eligibility and rental information."],
+              ["Employee", "My Applications", "New applications, application history, approval tracking, Waiting List and rejected applications."],
+              ["Employee", "My Accommodation", "Current accommodation, agreements and renewals, transfers, occupancy and handover."],
+              ["Employee", "Finance & Payments", "Rental deductions and reports / exports."],
+              ["Employee", "Maintenance", "Maintenance requests and renovation requests."],
+              ["Employee", "My Documents & Settings", "Access to personal documents and account settings."],
             ]}
           />
+          <p className="mt-4 text-xs leading-5 text-slate-500">
+            The Admin Portal Guide and Employee Portal Guide provide module
+            summaries and feature details from the corresponding report sections.
+          </p>
         </>
       );
 
@@ -934,6 +939,83 @@ function ChapterContent({ id }: { id: string }) {
         <>
           <SectionTitle
             eyebrow="Chapter 10"
+            title="Admin Portal Guide"
+            description="Report-based guide to the administrative modules for managing properties, applications, allocations and accommodation operations."
+          />
+          <InfoCard icon={LayoutDashboard} title="Admin Portal purpose">
+            The report describes a centralized web portal for maintaining
+            accommodation records, reviewing employee applications, managing
+            allocations and monitoring related operations.
+          </InfoCard>
+          <div className="mt-6">
+            <DataTable
+              headers={["Area", "Modules described in the report", "Purpose"]}
+              rows={[
+                ["Overview", "Dashboard; Sri Lanka Quarters Map; Analytics & Reports", "Monitor accommodation operations, location distribution and summary information."],
+                ["Property & Inventory", "Quarters / Units; Property Register; Building and Floor Management; Categories; Availability; Inventory Verification; Regional Management", "Maintain property and unit information, classification, condition and regional records."],
+                ["Approvals & Allocation", "Approvals; Allocation Priority and Approval Level Configuration; Chief Approval Monitoring; GM / Workflow Manager Config; Waiting List; Allocation Management", "Review applications, monitor approval stages and manage approved allocations."],
+                ["Finance & Payroll", "Rental Category Management; Rental Percentage Configuration; Rental Calculation Preview; Deduction Ledger; Executive and Non-Executive Payroll; Payroll Reconciliation", "Configure accommodation rental rates and review related deductions and payroll records."],
+                ["Notifications & RTOM", "Notifications; Email Templates & History; RTOM coordination", "Support system communications and regional coordination."],
+                ["Governance & Control", "Audit Logs; Access Control; User Management; System Configuration", "Manage access, user accounts, configuration and activity records."],
+              ]}
+            />
+          </div>
+          <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
+            <h3 className="font-bold text-[#092C50]">Rental categories in the report</h3>
+            <DataTable
+              headers={["Rental category", "Deduction rate"]}
+              rows={[
+                ["Non-popular Area Residence", "5%"],
+                ["Normal Residence", "10%"],
+                ["Husband & Wife Joint Rate", "12%"],
+              ]}
+            />
+            <p className="text-xs leading-5 text-emerald-900">
+              The report's example uses a basic salary of LKR 180,000 and a
+              10% Normal Residence rate to illustrate an LKR 18,000 monthly
+              deduction. It also describes effective-dated rate changes and
+              back-dated rental adjustments. Confirm current rates and rules
+              with SLT Finance before relying on them.
+            </p>
+          </div>
+        </>
+      );
+
+    case "chap11":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 11"
+            title="Employee Portal Guide"
+            description="Report-based guide to discovering accommodation, submitting and tracking applications, and managing an existing allocation."
+          />
+          <InfoCard icon={Monitor} title="Employee Portal purpose" color="green">
+            Employees can explore available accommodation, apply for quarters,
+            monitor application and maintenance progress, and access information
+            about their allocated accommodation.
+          </InfoCard>
+          <div className="mt-6">
+            <DataTable
+              headers={["Area", "Modules described in the report", "Purpose"]}
+              rows={[
+                ["Dashboard", "Accommodation overview", "Review application progress, accommodation details, maintenance requests and notifications."],
+                ["Quarters Discovery", "Available Quarters; Favorite Quarters; Compare Quarters; Eligibility & Rental Information", "Find and evaluate accommodation options and review related eligibility and rental information."],
+                ["My Applications", "New Application; Application History; Approval Tracking; Waiting List; Rejected Applications", "Submit an application and follow its progress and recorded outcome."],
+                ["My Accommodation", "Current Accommodation; Agreements & Renewals; Transfer Requests; Occupancy & Handover", "Review an allocation and manage accommodation changes and handover information."],
+                ["Finance & Payments", "Rental Deduction; Reports & Exports", "Review accommodation deductions and access the report/export area."],
+                ["Maintenance", "Maintenance Requests; Renovation Request", "Submit accommodation work requests and monitor their progress."],
+                ["My Documents & Settings", "My Documents; Settings", "Access relevant documents and manage available account settings."],
+              ]}
+            />
+          </div>
+        </>
+      );
+
+    case "chap12":
+      return (
+        <>
+          <SectionTitle
+            eyebrow="Chapter 12"
             title="Security and Access Control"
             description="Security considerations for protecting employee, quarters and application information."
           />
@@ -973,11 +1055,11 @@ function ChapterContent({ id }: { id: string }) {
         </>
       );
 
-    case "chap11":
+    case "chap13":
       return (
         <>
           <SectionTitle
-            eyebrow="Chapter 11"
+            eyebrow="Chapter 13"
             title="Testing and Quality Assurance"
             description="Testing activities used to verify that system functions operate as expected."
           />
@@ -1103,13 +1185,27 @@ const chapters: Chapter[] = [
   },
   {
     id: "chap10",
+    title: "Admin Portal Guide",
+    subtitle: "Admin modules and process details",
+    icon: LayoutDashboard,
+    content: null,
+  },
+  {
+    id: "chap11",
+    title: "Employee Portal Guide",
+    subtitle: "Employee modules and feature details",
+    icon: Users,
+    content: null,
+  },
+  {
+    id: "chap12",
     title: "Security",
     subtitle: "Access control and data protection",
     icon: Lock,
     content: null,
   },
   {
-    id: "chap11",
+    id: "chap13",
     title: "Testing & QA",
     subtitle: "Test areas and expected results",
     icon: SearchCheck,
@@ -1131,6 +1227,7 @@ export function SystemDocumentationHub() {
   }, [search]);
 
   const active = chapters.find((chapter) => chapter.id === activeChapter);
+  const activeChapterIndex = chapters.findIndex((chapter) => chapter.id === activeChapter);
 
   const selectChapter = (id: string) => {
     setActiveChapter(id);
@@ -1320,7 +1417,7 @@ export function SystemDocumentationHub() {
                   Admin Portal
                 </span>
                 <span className="rounded-full bg-emerald-400/20 px-3 py-1.5 text-[10px] font-semibold text-emerald-100">
-                  Documentation Draft
+                  Report-based guide
                 </span>
               </div>
             </div>
@@ -1344,7 +1441,9 @@ export function SystemDocumentationHub() {
               </button>
 
               <div className="text-xs text-slate-400">
-                Chapter {chapters.findIndex((c) => c.id === activeChapter) + 1} of {chapters.length}
+                {activeChapterIndex === 0
+                  ? "Document Control"
+                  : `Chapter ${activeChapterIndex} of ${chapters.length - 1}`}
               </div>
 
               <button
@@ -1362,7 +1461,8 @@ export function SystemDocumentationHub() {
             <div className="mt-7 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">
               SLTMOBITEL Quarters Management System • System Documentation
               <br />
-              Draft documentation – subject to stakeholder review and approval.
+              Reference: Sri Lanka Telecom Quarters Management System project report.
+              Confirm live system behavior and policy with SLT.
             </div>
           </div>
         </main>

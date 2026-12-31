@@ -59,7 +59,7 @@ export default function App() {
         <div className="relative mx-auto flex w-full max-w-[1700px] flex-col gap-3 px-3 py-3 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
           {/* System Brand */}
           <div className="flex min-w-0 items-center gap-2.5">
-            <img src="/sltmobitel-logo.webp" alt="SLTMOBITEL" className="h-8 w-auto shrink-0 rounded-md bg-white px-2 py-1 object-contain sm:h-10" />
+            <img src="/sltmobitel-logo.webp" alt="SLTMOBITEL" className="h-12 w-auto shrink-0 rounded-md bg-white p-1 object-contain sm:h-14" />
             <div className="min-w-0">
               <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 <strong className="min-w-0 break-words text-xs font-extrabold leading-snug tracking-tight sm:text-sm">SLTMOBITEL Quarters Management System</strong>
