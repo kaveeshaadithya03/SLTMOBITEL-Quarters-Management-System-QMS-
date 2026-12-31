@@ -73,3 +73,29 @@ thead th { letter-spacing: 0; }
 tbody tr { transition: background-color .15s; }
 tbody tr:hover { background: #f5f8fc; }
 table { font-variant-numeric: tabular-nums; }
+
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body * { visibility: hidden !important; }
+  #official-slt-print-document,
+  #official-slt-print-document *,
+  #slt-letterhead-document,
+  #slt-letterhead-document * { visibility: visible !important; }
+  #official-slt-print-document,
+  #slt-letterhead-document {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #073b70 !important;
+    box-shadow: none !important;
+  }
+  .no-print,
+  #portal-navigation,
+  button { display: none !important; }
+}

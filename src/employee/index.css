@@ -190,3 +190,23 @@ td { overflow-wrap: anywhere; }
   :where(h1) { letter-spacing: -.025em; }
   table { min-width: 620px; }
 }
+
+@media print {
+  @page { size: A4; margin: 18mm; }
+  body * { visibility: hidden !important; }
+  #slt-letterhead-document,
+  #slt-letterhead-document * { visibility: visible !important; }
+  #slt-letterhead-document {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #12304a !important;
+  }
+  #slt-letterhead-document .no-print { display: none !important; }
+}

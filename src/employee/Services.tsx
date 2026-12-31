@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, Bell, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, FileSignature, FileText, House, MapPin, Megaphone, Plus, RefreshCw, ShieldCheck, Sparkles, TrendingUp, Wallet, Wrench } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ArrowRight, Bell, Briefcase, CalendarDays, Camera, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Download, Edit3, Eye, FileSignature, FileText, House, Mail, MapPin, Megaphone, Phone, Plus, RefreshCw, ShieldCheck, Sparkles, TrendingUp, User, Users, Wallet, Wrench } from 'lucide-react'
 import { agreementRef, allocated, current, date, deductionTotal, documentCategories, docSeed, employeeAppointments, due, expiry, handoversSeed, image, iso, makeRecord, money, noticeCategories, noticeSeed, payments, profileSeed, quarters, renovationsSeed, shift, time, unique } from './portal-data'
 import type { DocumentItem, Go, Notice, Page, Profile, RecordItem } from './portal-data'
 import { Area, Badge, Button, card, download, Empty, Facts, Field, Files, Heading, Modal, OfficialDocumentLetterhead, Panel, SearchBox, Select, Table } from './portal-ui'
@@ -12,63 +12,281 @@ const groups = [
 
 const editable = ['Email Address', 'Contact Number', 'Residential Address', 'Emergency Contact Person', 'Emergency Contact Number'] as const
 
-export function ProfileView({ profile, setProfile, avatar, setAvatar, toast, go }: { profile: Profile; setProfile: (p: Profile) => void; avatar: string; setAvatar: (a: string) => void; toast: (m: string) => void; go: Go }) {
-  const [draft, setDraft] = useState(profile), [edit, setEdit] = useState(false)
-  const progress = Math.round(Object.values(profile).filter(v => v && v !== 'Not provided').length / Object.keys(profile).length * 100)
+function ProfileDetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas/70 px-3.5 py-2.5 transition-colors hover:border-blue-200 hover:bg-blue-50/40">
+      <span className="text-xs font-bold text-slate-500 shrink-0 uppercase tracking-wider">{label}</span>
+      <strong className="text-xs sm:text-sm font-black text-ink truncate text-right max-w-[65%]" title={value || 'Not provided'}>
+        {value || 'Not provided'}
+      </strong>
+    </div>
+  )
+}
 
-  return <><Heading title="My profile" description="View and manage employee profile and contact details" action={<div className="flex flex-wrap gap-2">{!edit && <Button variant="primary" onClick={() => { setDraft(profile); setEdit(true) }}>Edit contact details</Button>}</div>} />
-    <div className="grid items-start gap-4 lg:grid-cols-[290px_1fr]">
-      <div className={`${card} p-5 relative overflow-hidden space-y-4`}>
-        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#073b70] via-[#0066b3] to-[#00a94f]" />
-        <div className="text-center pt-2">
-          <div className="relative inline-block mb-3">
-            <span className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-white bg-blue-100 text-2xl font-black text-[#073b70] shadow-md ring-4 ring-blue-100/70">
+export function ProfileView({ profile, setProfile, avatar, setAvatar, toast, go }: { profile: Profile; setProfile: (p: Profile) => void; avatar: string; setAvatar: (a: string) => void; toast: (m: string) => void; go: Go }) {
+  const [draft, setDraft] = useState(profile)
+  const [edit, setEdit] = useState(false)
+  const [activeTab, setActiveTab] = useState<'personal' | 'employment' | 'family' | 'eligibility'>('personal')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const filledCount = Object.values(profile).filter(v => v && v !== 'Not provided').length
+  const totalCount = Object.keys(profile).length
+  const progress = Math.round((filledCount / totalCount) * 100)
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault()
+    const next = { ...profile }
+    for (const key of editable) {
+      next[key] = (draft[key] || '').trim()
+    }
+    if (!next['Contact Number'] || !next['Email Address']) {
+      toast('Enter an email address and contact number.')
+      return
+    }
+    setProfile(next)
+    setEdit(false)
+    toast('Profile contact details updated successfully.')
+  }
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast('Please choose a photo under 5 MB.')
+        return
+      }
+      setAvatar(URL.createObjectURL(file))
+      toast('Profile photo updated successfully.')
+    }
+  }
+
+  const tabButtons = [
+    { id: 'personal', label: 'Personal Details', icon: User },
+    { id: 'employment', label: 'Employment & Grade', icon: Briefcase },
+    { id: 'family', label: 'Family & Emergency', icon: Users },
+    { id: 'eligibility', label: 'Housing & Eligibility', icon: ShieldCheck },
+  ] as const
+
+  return (
+    <>
+      <Heading
+        title="My Employee Profile"
+        description="Official SLTMOBITEL HR Personnel File & Quarters Eligibility Record"
+        action={
+          <div className="flex flex-wrap gap-2">
+            {!edit ? (
+              <>
+                <Button variant="secondary" onClick={() => go('eligibility')}>
+                  <ShieldCheck size={16} /> Quarters Rules
+                </Button>
+                <Button variant="primary" onClick={() => { setDraft(profile); setEdit(true) }}>
+                  <Edit3 size={16} /> Edit Contact Info
+                </Button>
+              </>
+            ) : (
+              <Button variant="secondary" onClick={() => setEdit(false)}>
+                Cancel Editing
+              </Button>
+            )}
+          </div>
+        }
+      />
+
+      {/* Top Creative Profile Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#062447] via-[#073b70] to-[#044230] p-6 sm:p-8 text-white shadow-xl mb-6">
+        <div className="absolute top-0 left-4 right-4 h-1.5 rounded-full bg-gradient-to-r from-[#0066b3] via-[#5ce09b] to-[#00a94f] pointer-events-none" />
+
+        {/* Background Decorative Pattern */}
+        <div className="absolute -right-12 -bottom-12 size-72 rounded-full bg-white/5 blur-2xl pointer-events-none" />
+        <div className="absolute left-1/3 -top-12 size-48 rounded-full bg-emerald-500/10 blur-xl pointer-events-none" />
+
+        <div className="relative flex flex-col md:flex-row items-center md:items-start gap-6 z-10">
+          {/* Avatar Container with Upload Overlay */}
+          <div className="relative shrink-0 text-center group">
+            <span className="grid size-32 place-items-center overflow-hidden rounded-full border-4 border-white/90 bg-gradient-to-br from-blue-100 to-emerald-100 font-black text-4xl text-[#073b70] shadow-2xl ring-4 ring-blue-400/30">
               {avatar ? <img src={avatar} alt="Profile photo" className="size-full object-cover" /> : profile['Full Name'].split(' ').map(p => p[0]).slice(0, 2).join('')}
             </span>
-            <span className="absolute bottom-0 right-1 size-4 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-100" title="Active Employee" />
+            <input type="file" ref={fileInputRef} accept="image/png,image/jpeg" className="hidden" onChange={handlePhotoSelect} />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-xs text-white"
+              title="Change Profile Photo"
+            >
+              <Camera size={24} />
+              <span className="text-[10px] font-black mt-1">Change Photo</span>
+            </button>
+            <span className="absolute bottom-1 right-1 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-extrabold text-white border-2 border-white shadow-md">
+              <span className="size-1.5 rounded-full bg-white animate-pulse" /> Verified
+            </span>
           </div>
-          <strong className="block text-base font-black text-[#073b70] leading-tight">{profile['Full Name']}</strong>
-          <span className="block text-xs font-semibold text-muted mt-0.5">{profile.Designation}</span>
-          <div className="mt-2 flex items-center justify-center gap-1.5">
-            <span className="font-mono text-[11px] font-black text-brand bg-blue-50 px-2 py-0.5 rounded border border-blue-200">{profile['Employee ID']}</span>
-            <Badge>{profile['Employment Status']}</Badge>
+
+          <div className="flex-1 min-w-0 text-center md:text-left space-y-2">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span className="font-mono text-xs font-black bg-white/15 px-3 py-1 rounded-full border border-white/20 text-[#5ce09b] backdrop-blur-xs">
+                🆔 {profile['Employee ID']}
+              </span>
+              <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-[#abedd0] border border-emerald-400/30 backdrop-blur-xs">
+                {profile['Employment Status']}
+              </span>
+              <span className="rounded-full bg-blue-500/20 px-3 py-1 text-xs font-extrabold text-blue-200 border border-blue-400/30 backdrop-blur-xs">
+                Grade: {profile['Employee Grade']}
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate">{profile['Full Name']}</h2>
+            <p className="text-sm font-semibold text-blue-100/90 truncate">
+              {profile.Designation} <span className="opacity-40">·</span> {profile.Department}
+            </p>
+
+            {/* Profile Progress Meter */}
+            <div className="pt-2 max-w-md">
+              <div className="flex items-center justify-between text-xs font-extrabold text-blue-200 mb-1">
+                <span>Profile Completion Score</span>
+                <span className="text-[#5ce09b]">{progress}% Complete</span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden p-0.5">
+                <div className="h-full rounded-full bg-gradient-to-r from-[#5ce09b] to-[#00a94f] transition-all duration-500" style={{ width: `${progress}%` }} />
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t border-white/15 pt-4 text-xs">
+              <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/10">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">Workstation</span>
+                <strong className="text-white font-extrabold truncate block mt-0.5">{profile['Workplace Location']}</strong>
+              </div>
+              <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/10">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">Regional Office</span>
+                <strong className="text-white font-extrabold truncate block mt-0.5">{profile['Regional Office']}</strong>
+              </div>
+              <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/10">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">Rental Rate</span>
+                <strong className="text-[#5ce09b] font-extrabold truncate block mt-0.5">{profile['Rental Percentage']}% Salary Deduction</strong>
+              </div>
+              <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-xs border border-white/10">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-200 block">Joining Date</span>
+                <strong className="text-white font-extrabold truncate block mt-0.5">{profile['Date of Joining']}</strong>
+              </div>
+            </div>
           </div>
         </div>
-
-        <div className="border-t border-line pt-3 space-y-2 text-xs">
-          <div className="flex justify-between items-center text-muted font-semibold">
-            <span>Department</span>
-            <strong className="text-ink font-bold">{profile.Department}</strong>
-          </div>
-          <div className="flex justify-between items-center text-muted font-semibold">
-            <span>Grade</span>
-            <strong className="text-ink font-bold">{profile['Employee Grade']}</strong>
-          </div>
-          <div className="flex justify-between items-center text-muted font-semibold">
-            <span>Workstation</span>
-            <strong className="text-brand font-bold">{profile['Workplace Location']}</strong>
-          </div>
-        </div>
-
-        <div className="border-t border-line pt-3">
-          <div className="mb-1.5 flex justify-between items-center text-xs">
-            <strong className="text-slate-700 font-extrabold">Profile completion</strong>
-            <strong className="text-emerald-700 font-black">{progress}%</strong>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 border border-slate-200">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#0066b3] to-[#00a94f] transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-
-        {edit && <div className="pt-2 border-t border-line"><Files label="Profile photo" images files={[]} setFiles={files => { if (files[0]) { setAvatar(URL.createObjectURL(files[0])); toast('Photo updated for this session.') } }} />{avatar && <Button className="mt-2 w-full text-xs!" onClick={() => { setAvatar(''); toast('Photo removed.') }}>Remove photo</Button>}</div>}
       </div>
 
-      <form className="grid gap-4" onSubmit={e => { e.preventDefault(); const next = { ...profile }; for (const key of editable) next[key] = draft[key].trim(); if (!next['Contact Number'] || !next['Email Address']) { toast('Enter an email address and contact number.'); return } setProfile(next); setEdit(false); toast('Contact details updated for this demo session.') }}>
-        {groups.map(([title, keys]) => <Panel key={title} title={title}>{edit ? <div className="grid gap-3 sm:grid-cols-2">{keys.map(k => editable.some(key => key === k) ? <Field label={k} key={k} value={draft[k]} required={k === 'Email Address' || k === 'Contact Number'} type={k === 'Email Address' ? 'email' : k.endsWith('Number') ? 'tel' : 'text'} onChange={e => setDraft({ ...draft, [k]: e.target.value })} /> : <Facts key={k} items={[[k, profile[k]]]} />)}</div> : <Facts items={keys.map(k => [k, profile[k]])} />}</Panel>)}
-        {edit && <div className="flex flex-wrap justify-end gap-2"><Button onClick={() => setEdit(false)}>Cancel</Button><Button variant="primary" type="submit">Save changes</Button></div>}
+      {/* Navigation Tabs for Creative Profile View */}
+      {!edit && (
+        <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-line pb-3">
+          {tabButtons.map(tab => {
+            const Icon = tab.icon
+            const active = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#073b70] text-white shadow-md ring-2 ring-blue-300/40'
+                    : 'bg-white border border-line text-slate-700 hover:bg-blue-50 hover:text-brand'
+                }`}
+              >
+                <Icon size={16} />
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Main Profile Details Section */}
+      <form onSubmit={handleSave} className="space-y-5">
+        {edit ? (
+          <div className="space-y-5">
+            {groups.map(([title, keys]) => (
+              <Panel key={title} title={title}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {keys.map(k => {
+                    const isEditable = editable.some(key => key === k)
+                    return isEditable ? (
+                      <Field
+                        label={k}
+                        key={k}
+                        value={draft[k] || ''}
+                        required={k === 'Email Address' || k === 'Contact Number'}
+                        type={k === 'Email Address' ? 'email' : k.endsWith('Number') ? 'tel' : 'text'}
+                        onChange={e => setDraft({ ...draft, [k]: e.target.value })}
+                      />
+                    ) : (
+                      <ProfileDetailRow key={k} label={k} value={profile[k]} />
+                    )
+                  })}
+                </div>
+              </Panel>
+            ))}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm">
+              <div className="flex items-center gap-2">
+                <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
+                  <Camera size={16} /> Choose Photo
+                </Button>
+                <span className="text-xs text-muted font-semibold">Max 5 MB (JPG/PNG)</span>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={() => setEdit(false)}>Cancel</Button>
+                <Button variant="primary" type="submit">
+                  <Check size={16} /> Save Changes
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div>
+            {activeTab === 'personal' && (
+              <Panel title="Personal Information & Identification" subtitle="Official personnel identification record on SLTMOBITEL HR Database">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {groups[0][1].map(k => (
+                    <ProfileDetailRow key={k} label={k} value={profile[k]} />
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {activeTab === 'employment' && (
+              <Panel title="Employment Details & Service Grade" subtitle="Workstation appointment and regional office assignment">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {groups[1][1].map(k => (
+                    <ProfileDetailRow key={k} label={k} value={profile[k]} />
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {activeTab === 'family' && (
+              <Panel title="Family & Emergency Contact Records" subtitle="Next of kin details for official quarters occupancy registration">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {groups[2][1].map(k => (
+                    <ProfileDetailRow key={k} label={k} value={profile[k]} />
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {activeTab === 'eligibility' && (
+              <Panel title="Housing Eligibility & Scale Matrix" subtitle="Calculated quarters priority score based on SLT housing policy">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <ProfileDetailRow label="Applicable Rental Category" value={profile['Applicable Rental Category']} />
+                  <ProfileDetailRow label="Monthly Payroll Deduction Rate" value={`${profile['Rental Percentage']}% Salary Deduction`} />
+                  <ProfileDetailRow label="Current Quarter Allocation" value={current.name} />
+                  <ProfileDetailRow label="Current Housing Building" value={current.building} />
+                  <ProfileDetailRow label="Allocated Unit Number" value="SLT-Q-001-U01" />
+                  <ProfileDetailRow label="Lease Expiry Date" value={date(new Date(`${iso(expiry)}T00:00:00Z`))} />
+                </div>
+              </Panel>
+            )}
+          </div>
+        )}
       </form>
-    </div>
-  </>
+    </>
+  )
 }
 
 export function Eligibility({ profile }: { profile: Profile }) {
@@ -221,7 +439,7 @@ export function Payments() {
         <div key={p.id} className="flex flex-wrap gap-1 justify-end">
           <Button aria-label={`View calculation breakdown for ${p.id}`} title="View Calculation Breakdown" onClick={() => setRecord(p)}><Eye size={15} /></Button>
           <Button aria-label="Statement PDF" title="Download Statement PDF" onClick={() => download(`Statement-${p.ref}.txt`, `SLTMOBITEL Payroll Statement\nRef: ${p.ref}\nMonth: ${date(p.month, { month: 'long', year: 'numeric' })}\nAmount: ${money(deductionTotal(p))}`)}>
-            <Download size={14} /> PDF Statement
+            <Download size={14} />
           </Button>
         </div>
       ])} /> : <Empty title="No records for these filters" description="Change the month, year or status." action={<Button onClick={() => { setMonth(''); setYear(''); setStatus('') }}>Clear filters</Button>} />}
@@ -482,7 +700,6 @@ export function ReportsView({ profile, applications }: { profile: Profile; appli
       <Heading
         title="Reports & Document Export"
         description="Generate and export official SLTMOBITEL quarters reports with authorized employee data"
-        action={<Button variant="primary" onClick={() => window.print()}><Download size={16} /> Print / Export Report PDF</Button>}
       />
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">

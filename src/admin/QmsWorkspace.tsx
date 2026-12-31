@@ -243,7 +243,6 @@ export function Table({
 }) {
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -268,31 +267,17 @@ export function Table({
 
   return (
     <div className={`${card} overflow-hidden space-y-0 shadow-md border-blue-200/60`}>
-      <div className="flex flex-wrap justify-between items-center px-4 py-2.5 border-b border-line bg-slate-50/90 text-xs gap-2">
-        <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-extrabold text-[#073b70]">{rows.length} Total Records</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsCompact(!isCompact)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-white font-extrabold text-[#073b70] hover:bg-blue-50 transition-colors shadow-2xs cursor-pointer"
-        >
-          <span>{isCompact ? "Standard View" : "Compact Table View"}</span>
-        </button>
-      </div>
-
       <div tabIndex={0} role="region" aria-label="Records table" className="overflow-x-auto relative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
-        <table className={`w-full whitespace-nowrap text-left border-collapse ${isCompact ? "text-xs" : "text-sm"}`}>
+        <table className="w-full whitespace-nowrap text-left border-collapse text-sm">
           <thead className="bg-[#072d55] text-white text-xs font-bold border-b border-[#073b70]">
             <tr>
               {columns.map(([key, label]) => (
-                <th key={key} scope="col" className={`${isCompact ? "px-3 py-2.5" : "px-4 py-3.5"} font-extrabold uppercase tracking-wider text-xs text-blue-100 whitespace-nowrap`}>
+                <th key={key} scope="col" className="px-2.5 py-2 font-extrabold uppercase tracking-wider text-xs text-blue-100 whitespace-nowrap">
                   {label}
                 </th>
               ))}
               {actions && (
-                <th scope="col" className={`sticky right-0 bg-[#072d55] z-20 text-right font-extrabold uppercase tracking-wider text-xs text-blue-100 whitespace-nowrap border-l border-blue-900/60 shadow-[-6px_0_12px_rgba(0,0,0,0.15)] ${isCompact ? "px-3 py-2.5" : "px-4 py-3.5"}`}>
+                <th scope="col" className="sticky right-0 bg-[#072d55] z-20 text-right font-extrabold uppercase tracking-wider text-xs text-blue-100 whitespace-nowrap border-l border-blue-900/60 px-2.5 py-2">
                   Actions
                 </th>
               )}
@@ -302,7 +287,7 @@ export function Table({
             <tbody key={sec || "__default__"} className="divide-y divide-line">
               {sec && (
                 <tr className="bg-blue-100/70 text-[#073b70] border-y border-blue-200">
-                  <th colSpan={columns.length + (actions ? 1 : 0)} className="px-4 py-2 font-extrabold text-xs uppercase tracking-wider whitespace-nowrap">
+                  <th colSpan={columns.length + (actions ? 1 : 0)} className="px-3 py-1.5 font-extrabold text-xs uppercase tracking-wider whitespace-nowrap">
                     📂 {sec}
                   </th>
                 </tr>
@@ -340,7 +325,7 @@ export function Table({
                         const shouldTruncate = isStringVal && (val.length > 18 || isLongCol);
 
                         return (
-                          <td key={key} className={`${isCompact ? "px-3 py-2" : "px-4 py-3"} align-middle whitespace-nowrap ${index === 0 ? "font-extrabold text-[#073b70]" : "font-medium text-slate-800"}`}>
+                          <td key={key} className={`px-2.5 py-2 align-middle whitespace-nowrap ${index === 0 ? "font-extrabold text-[#073b70]" : "font-medium text-slate-800"}`}>
                             {isAuditActionCol && val ? (
                               <div className="flex items-center gap-1.5">
                                 <Badge tone={auditActionTone(val)}>{val}</Badge>
@@ -349,7 +334,7 @@ export function Table({
                             ) : isStatusCol && val ? (
                               <Badge tone={val.includes("Reject") || val.includes("Fail") ? "red" : val.includes("Approv") || val.includes("Posted") ? "green" : "blue"}>{val}</Badge>
                             ) : shouldTruncate ? (
-                              <span className="max-w-[150px] sm:max-w-[220px] truncate block text-xs font-medium" title={val}>
+                              <span className="max-w-[140px] sm:max-w-[200px] truncate block text-xs font-medium" title={val}>
                                 {val}
                               </span>
                             ) : (
@@ -359,7 +344,7 @@ export function Table({
                         );
                       })}
                       {actions && (
-                        <td className={`sticky right-0 ${stickyTdBgClass} z-10 shadow-[-6px_0_12px_rgba(0,0,0,0.08)] border-l border-line text-right align-middle whitespace-nowrap ${isCompact ? "px-3 py-1.5" : "px-4 py-2"}`}>
+                        <td className={`sticky right-0 ${stickyTdBgClass} z-10 border-l border-line text-right align-middle whitespace-nowrap px-2.5 py-2`}>
                           <div className="flex justify-end items-center gap-1.5">{actions(row)}</div>
                         </td>
                       )}
@@ -464,7 +449,7 @@ export function Table({
               aria-label="Next Page"
               disabled={page >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="flex h-8 items-center gap-1 px-2.5 rounded-lg border border-line bg-white text-xs font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              className="flex h-8 items-center gap-1 px-2.5 rounded-lg border border-line bg-[#073b70]/5 bg-white text-xs font-extrabold text-slate-700 transition-colors hover:bg-blue-50 hover:text-[#073b70] disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
             >
               <span className="hidden sm:inline">Next</span>
               <ChevronRight size={15} />
@@ -527,31 +512,39 @@ export function ExportControls({ title, columns, rows, children }: { title: stri
           <title>SLTMOBITEL Official Administrative Report - ${escapeHtml(title)}</title>
           <style>
             @page { size: A4 landscape; margin: 15mm; }
-            body { font-family: 'Manrope', 'Inter', Arial, sans-serif; color: #12304a; margin: 20px; }
-            .header-banner { border-bottom: 3px solid #0066b3; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-            .header-title { color: #073b70; font-size: 20px; font-weight: 800; margin: 0; }
-            .header-subtitle { color: #526779; font-size: 12px; margin-top: 4px; }
+            body { font-family: 'Manrope', 'Inter', Arial, sans-serif; color: #12304a; margin: 0; }
+            .letterhead { border-bottom: 2px solid #073b70; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 24px; position: relative; }
+            .letterhead::after { content: ""; position: absolute; bottom: -4px; left: 0; width: 72px; height: 3px; background: #00a94f; }
+            .brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+            .brand-logo { width: 180px; height: auto; object-fit: contain; }
+            .header-title { color: #073b70; font-size: 17px; font-weight: 800; margin: 0; }
+            .header-subtitle { color: #526779; font-size: 10px; margin-top: 5px; }
+            .header-contact { color: #526779; font-size: 9px; margin-top: 3px; }
             .meta-info { font-size: 11px; color: #526779; margin-bottom: 15px; line-height: 1.6; background-color: #f0f7fc; padding: 12px; border-radius: 8px; border: 1px solid #cce0ee; }
             table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
             .footer-sign { margin-top: 40px; display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; border-top: 1px solid #dce7ee; padding-top: 20px; page-break-inside: avoid; }
           </style>
         </head>
         <body>
-          <div class="header-banner">
-            <div>
-              <h1 class="header-title">Sri Lanka Telecom PLC (SLTMOBITEL)</h1>
-              <div class="header-subtitle">Quarters Management System — Official Administrative Report</div>
+          <div class="letterhead">
+            <div class="brand">
+              <img class="brand-logo" src="${window.location.origin}${import.meta.env.BASE_URL}sltmobitel-logo.webp" alt="SLTMOBITEL" />
+              <div>
+                <h1 class="header-title">SRI LANKA TELECOM PLC</h1>
+                <div class="header-subtitle">Quarters Management System</div>
+                <div class="header-contact">Lotus Road, Colombo 01, Sri Lanka · www.slt.lk</div>
+              </div>
             </div>
             <div style="text-align: right; font-size: 12px; font-weight: bold; color: #0066b3;">
-              CONFIDENTIAL / OFFICIAL USE ONLY
+              ADMINISTRATIVE REPORT<br/>
+              <span style="font-size: 10px; color: #526779; font-weight: normal;">SLTMOBITEL</span>
             </div>
           </div>
 
           <div class="meta-info">
             <strong>Report Title:</strong> ${escapeHtml(title)} <br/>
             <strong>Generated Date & Time:</strong> ${localDate()} ${new Date().toLocaleTimeString("en-GB")} (SLST) <br/>
-            <strong>Total Records:</strong> ${rows.length} Records Verified <br/>
-            <strong>Issuing Authority:</strong> ER & IR Central Quarters Administration
+            <strong>Total Records:</strong> ${rows.length}
           </div>
 
           <table>
@@ -855,10 +848,18 @@ export function FloorManagementSection({ quarters, workspace }: { quarters: Quar
   };
 
   return (
-    <div className="space-y-6 font-sans">
+    <div className="space-y-3.5 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="w-80 max-w-full">
+          <CustomSelect
+            value={selectedProperty}
+            onChange={setSelectedProperty}
+            options={quarters.map((q) => q.name)}
+            placeholder="Select Parent Property"
+            allowClear={true}
+          />
         </div>
+
         <ExportControls
           title="Floor Management"
           columns={[
@@ -876,16 +877,6 @@ export function FloorManagementSection({ quarters, workspace }: { quarters: Quar
             <Plus size={15} /> Add New Floor
           </Button>
         </ExportControls>
-      </div>
-
-      <div className={`${card} p-4 flex items-center justify-between gap-3 bg-white`}>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-ink">Select Parent Property:</span>
-          <div className="min-w-[280px]">
-            <CustomSelect value={selectedProperty} onChange={setSelectedProperty} options={quarters.map((q) => q.name)} placeholder="All Properties" allowClear={true} />
-          </div>
-        </div>
-        <span className="text-xs font-bold text-muted">{filteredFloors.length} floor records</span>
       </div>
 
       <Table
@@ -1060,6 +1051,7 @@ export function ApprovalWorkflowModal({
   const printOfficialApprovalPDF = () => {
     const printWin = window.open("", "_blank", "width=900,height=800");
     if (!printWin) return;
+    const logoUrl = `${window.location.origin}${import.meta.env.BASE_URL}sltmobitel-logo.webp`;
 
     printWin.document.write(`
       <!DOCTYPE html>
@@ -1067,24 +1059,31 @@ export function ApprovalWorkflowModal({
         <head>
           <title>SLTMOBITEL Official Quarters Allocation Letter - ${app.id}</title>
           <style>
-            body { font-family: Arial, sans-serif; margin: 40px; color: #12304a; }
-            .letterhead { border-bottom: 3px solid #0066b3; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
-            .title { color: #073b70; font-size: 22px; font-weight: 900; margin: 0; }
-            .subtitle { color: #0066b3; font-size: 13px; font-weight: 700; margin-top: 4px; }
+            @page { size: A4; margin: 18mm; }
+            body { font-family: Arial, sans-serif; margin: 0; color: #12304a; }
+            .letterhead { border-bottom: 2px solid #073b70; padding-bottom: 12px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; gap: 20px; position: relative; }
+            .letterhead::after { content: ""; position: absolute; bottom: -4px; left: 0; width: 72px; height: 3px; background: #00a94f; }
+            .brand { display: flex; align-items: center; gap: 16px; }
+            .brand-logo { width: 170px; height: auto; object-fit: contain; }
+            .title { color: #073b70; font-size: 17px; font-weight: 900; margin: 0; }
+            .subtitle { color: #526779; font-size: 11px; font-weight: 700; margin-top: 5px; }
+            .contact { color: #64778a; font-size: 9px; margin-top: 4px; }
             .box { border: 1px solid #cce0ee; background-color: #f4f8fc; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; line-height: 1.8; }
             .sign-grid { margin-top: 50px; display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; }
-            .watermark { position: fixed; top: 40%; left: 20%; font-size: 70px; color: rgba(7, 59, 112, 0.05); transform: rotate(-30deg); font-weight: 900; pointer-events: none; }
           </style>
         </head>
         <body>
-          <div class="watermark">SLTMOBITEL OFFICIAL</div>
           <div class="letterhead">
-            <div>
-              <h1 class="title">SRI LANKA TELECOM PLC</h1>
-              <div class="subtitle">Quarters Management System — Official Accommodation Order</div>
+            <div class="brand">
+              <img class="brand-logo" src="${logoUrl}" alt="SLTMOBITEL" />
+              <div>
+                <h1 class="title">SRI LANKA TELECOM PLC</h1>
+                <div class="subtitle">Quarters Management System</div>
+                <div class="contact">Lotus Road, Colombo 01, Sri Lanka · www.slt.lk</div>
+              </div>
             </div>
             <div style="text-align: right; font-size: 11px; font-weight: bold; color: #0066b3;">
-              Ref: ${app.id} <br/> Date: ${localDate()}
+              ACCOMMODATION ALLOCATION<br/>Ref: ${app.id}<br/>Date: ${localDate()}
             </div>
           </div>
 
@@ -1103,22 +1102,12 @@ export function ApprovalWorkflowModal({
             <p>Monthly salary deductions will commence in accordance with the SLTMOBITEL Quarters Policy based on your assigned staff grade and category rate.</p>
           </div>
 
-          <div class="box" style="border: 2px solid #0066b3; background-color: #f4f8fc; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 12px; line-height: 1.8; display: flex; justify-content: space-between; align-items: center;">
+          <div class="box">
             <div>
-              <strong>SLTMOBITEL OFFICIAL DIGITAL AUTHORIZATION STAMP</strong><br/>
-              <strong>Authorization Level:</strong> ${app.currentStage || "Final Approval"}<br/>
-              <strong>Authorized Role:</strong> ${activeRole}<br/>
-              <strong>Timestamp:</strong> ${new Date().toLocaleString("en-GB")}<br/>
-              <strong>Classification:</strong> STRICTLY CONFIDENTIAL - SLT INTERNAL USE ONLY
-            </div>
-            <div style="text-align: center; border: 1px solid #0066b3; padding: 8px; background: white; border-radius: 8px;">
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#073b70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7"></rect>
-                <rect x="14" y="3" width="7" height="7"></rect>
-                <rect x="14" y="14" width="7" height="7"></rect>
-                <rect x="3" y="14" width="7" height="7"></rect>
-              </svg>
-              <div style="font-size: 9px; font-weight: bold; color: #073b70; margin-top: 2px;">QR-AUTH-${app.id}</div>
+              <strong>APPLICATION DECISION RECORD</strong><br/>
+              <strong>Workflow Stage:</strong> ${app.currentStage || "Final Approval"}<br/>
+              <strong>Responsible Role:</strong> ${activeRole}<br/>
+              <strong>Decision recorded:</strong> ${new Date().toLocaleString("en-GB")}
             </div>
           </div>
           <div class="sign-grid">
@@ -1135,7 +1124,17 @@ export function ApprovalWorkflowModal({
 
   return (
     <section className="w-full space-y-5 rounded-2xl border border-blue-100 bg-white p-4 md:p-6 shadow-lg text-xs font-sans">
-      <div className="flex items-center justify-between gap-3 border-b border-line pb-3"><div><span className="text-xs font-extrabold uppercase tracking-widest text-brand">Application review workspace</span><h2 className="text-xl font-extrabold text-[#073b70]">Approval Details · {app.id}</h2></div><Button variant="secondary" onClick={onClose}>← Back to Applications</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" className="text-xs!" onClick={onClose}>
+            <ArrowRight size={15} className="rotate-180" /> Back to Applications
+          </Button>
+          <div>
+            <span className="text-xs font-extrabold uppercase tracking-widest text-brand block">Application review workspace</span>
+            <h2 className="text-xl font-extrabold text-[#073b70]">Approval Details · {app.id}</h2>
+          </div>
+        </div>
+      </div>
         {/* Top Brief Summary Card */}
         <div className="rounded-2xl bg-gradient-to-r from-[#072d55] via-[#074b78] to-[#075541] p-4 text-white shadow-md space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-3">
@@ -1234,11 +1233,13 @@ export function ApprovalWorkflowModal({
           </div>
         )}
 
-        <div className="flex justify-between items-center pt-3 border-t border-line">
+        <div className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-line">
+          <Button variant="secondary" onClick={onClose}>
+            <ArrowRight size={15} className="rotate-180" /> Back to Applications
+          </Button>
           <Button variant="secondary" onClick={printOfficialApprovalPDF}>
             <FileText size={15} /> Print Official Approval Document (PDF)
           </Button>
-          <Button variant="secondary" onClick={onClose}>Back to Applications</Button>
         </div>
     </section>
   );
@@ -1330,7 +1331,7 @@ export function AllocationPriorityConfigSection({ workspace }: { workspace: Work
             </div>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 space-y-2"><div className="flex items-center justify-between"><strong className="text-xs text-[#073b70]">Scoring Validation</strong><Badge tone={Number(execWeight) + Number(nonExecWeight) + Number(distanceWeight) + Number(familyWeight) === 100 ? "green" : "amber"}>{Number(execWeight) + Number(nonExecWeight) + Number(distanceWeight) + Number(familyWeight)}% Total</Badge></div><p className="text-xs text-slate-600">Tie-breaker preview: higher priority score → longer service tenure → earlier application submission date. Confirm the official HR policy before applying production rules.</p></div>
+          <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 space-y-2"><div className="flex items-center justify-between"><strong className="text-xs text-[#073b70]">Scoring Validation</strong><Badge tone={Number(execWeight) + Number(nonExecWeight) + Number(distanceWeight) + Number(familyWeight) === 100 ? "green" : "amber"}>{`${Number(execWeight) + Number(nonExecWeight) + Number(distanceWeight) + Number(familyWeight)}% Total`}</Badge></div><p className="text-xs text-slate-600">Tie-breaker preview: higher priority score → longer service tenure → earlier application submission date. Confirm the official HR policy before applying production rules.</p></div>
 
           <div className="pt-2">
             <strong className="block text-xs font-bold text-ink mb-2">Priority Change Audit History</strong>
@@ -2572,6 +2573,8 @@ export function AdminLogin({ onLogin }: { onLogin: (roleName: string) => void })
               )}
             </Button>
           </form>
+
+      
         </div>
       </div>
 
@@ -2659,23 +2662,22 @@ export function OfficialSltReportModal({
     <Dialog title="SLTMOBITEL Official Administrative Print Report" onClose={onClose}>
       <div id="official-slt-print-document" className="space-y-6 font-sans text-xs text-slate-800 p-2">
         {/* Official SLT Corporate Letterhead Header */}
-        <div className="border-b-2 border-[#073b70] pb-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="relative flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#073b70] pb-4 after:absolute after:bottom-[-4px] after:left-0 after:h-1 after:w-16 after:bg-[#00a94f]">
           <div className="flex items-center gap-4">
             <img
-              src={`${import.meta.env.BASE_URL}slt-logo.png`}
+              src={`${import.meta.env.BASE_URL}sltmobitel-logo.webp`}
               alt="SLTMOBITEL"
-              className="h-16 w-auto max-w-[200px] object-contain"
-              onError={(e) => (e.currentTarget.style.display = "none")}
+              className="h-auto w-40 max-w-full object-contain"
             />
             <div>
-              <strong className="block text-base font-extrabold text-[#073b70]">SRI LANKA TELECOM PLC (SLTMOBITEL)</strong>
-              <span className="block text-xs font-bold text-slate-700">Corporate Human Resources & Quarters Management Division</span>
-              <span className="text-xs text-slate-500 font-medium">Lotus Road, Colombo 03, Sri Lanka · Tel: 011-2000000 · Web: www.slt.lk</span>
+              <strong className="block text-base font-extrabold tracking-wide text-[#073b70]">SRI LANKA TELECOM PLC</strong>
+              <span className="block text-xs font-bold text-slate-700">Quarters Management System</span>
+              <span className="text-xs font-medium text-slate-500">Lotus Road, Colombo 01, Sri Lanka · www.slt.lk</span>
             </div>
           </div>
           <div className="text-right space-y-1">
-            <span className="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 text-[#073b70] font-extrabold text-xs uppercase border border-blue-200">
-              OFFICIAL ADMINISTRATIVE REPORT
+            <span className="inline-block border-l-2 border-[#00a94f] px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#073b70]">
+              ADMINISTRATIVE REPORT
             </span>
             <strong className="block text-xs font-extrabold text-[#073b70]">Ref: {reportRef}</strong>
             <span className="block text-xs text-slate-600 font-bold">Issued: {new Date().toLocaleString("en-GB")}</span>
@@ -2783,21 +2785,14 @@ export function OfficialSltReportModal({
           </table>
         </div>
 
-        {/* Official Digital Authorization Stamp & Signatures */}
-        <div className="p-4 rounded-xl border-2 border-[#073b70] bg-blue-50/40 flex flex-wrap items-center justify-between gap-4 mt-6">
-          <div className="space-y-1">
-            <strong className="block text-xs font-extrabold text-[#073b70]">SLTMOBITEL OFFICIAL DIGITAL AUTHORIZATION STAMP</strong>
-            <span className="block text-xs font-bold text-slate-700">Authorized Officer: {activeRole} (Anusha Rodrigo)</span>
-            <span className="block text-xs text-slate-500">Digital Authorization Hash: SHA256-8F9A2E1D0C4B-SLT-QMS-2025</span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-8 border-t border-slate-300 pt-5">
+          <div className="min-w-56 flex-1">
+            <div className="mb-6 border-b border-slate-500" />
+            <span className="text-xs font-bold text-slate-600">Prepared by · {activeRole}</span>
           </div>
-          <div className="text-center p-2 bg-white rounded-lg border border-blue-200">
-            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#073b70" strokeWidth="2" className="mx-auto">
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-            </svg>
-            <span className="text-xs font-bold text-[#073b70] block mt-1">QR-AUTH-{reportRef.slice(-8)}</span>
+          <div className="min-w-56 flex-1">
+            <div className="mb-6 border-b border-slate-500" />
+            <span className="text-xs font-bold text-slate-600">Review / Approval</span>
           </div>
         </div>
 
@@ -3657,7 +3652,7 @@ export function WorkspacePage({ page, quarters, workspace, navigate, selectedUni
     return (
       <div className="space-y-4 font-sans">
         {/* Toolbar with search, view toggle and export controls */}
-        <div className="sticky top-[72px] z-20 card p-4 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur-md shadow-sm">
+        <div className="sticky top-[72px] z-20 p-2 flex flex-wrap items-center justify-between gap-3 bg-transparent backdrop-blur-md">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <div className="relative w-60 max-w-full">
               <Search size={16} className="pointer-events-none absolute top-3 left-3 text-muted" />
@@ -3685,14 +3680,6 @@ export function WorkspacePage({ page, quarters, workspace, navigate, selectedUni
                 Visual Grid
               </button>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <ExportControls title="Property Register" columns={[["reference", "Ref"], ["name", "Name"], ["district", "District"], ["category", "Category"], ["units", "Units"], ["available", "Available"]]} rows={quarters as any}>
-              <Button variant="primary" className="text-xs!" onClick={() => navigate("Register Property")}>
-                <Plus size={15} /> Add / Register Property
-              </Button>
-            </ExportControls>
           </div>
         </div>
 
@@ -4128,7 +4115,7 @@ export function WorkspacePage({ page, quarters, workspace, navigate, selectedUni
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-[72px] z-20 card p-4 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur-md shadow-sm">
+      <div className="sticky top-[72px] z-20 p-2 flex flex-wrap items-center justify-between gap-3 bg-transparent backdrop-blur-md">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="relative w-60 max-w-full">
             <Search size={16} className="pointer-events-none absolute top-3 left-3 text-muted" />
@@ -4140,7 +4127,6 @@ export function WorkspacePage({ page, quarters, workspace, navigate, selectedUni
               className={`${control} pl-9 py-1.5`}
             />
           </div>
-          <span className="text-xs font-bold text-muted">{filteredRows.length} records</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

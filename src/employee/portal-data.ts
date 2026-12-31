@@ -22,7 +22,7 @@ export const nav = [
   ['transfers', 'Transfer Requests', ArrowRightLeft],
   ['handover', 'Occupancy & Handover', House],
   ['payments', 'Rental Deductions', Wallet],
-  ['rental-info', 'Rental Category Rules', FileText],
+  // ['rental-info', 'Rental Category Rules', FileText],
   ['reports', 'Reports & Export', BarChart3],
   ['maintenance', 'Maintenance Requests', Wrench],
   ['renovations', 'Renovation Requests', Wrench],
@@ -586,6 +586,207 @@ export const rejectedAppsSeed: RecordItem[] = [
     history: [
       { status: 'Application Submitted', day: iso(shift(-120)), note: 'Lodged by employee.', officer: 'Kasun Perera' },
       { status: 'RTOM Review - Rejected', day: iso(shift(-110)), note: 'Rejected due to distance policy criteria.', officer: 'M. N. Ahamed (RTOM Galle)' }
+    ]
+  }
+]
+
+export const transfersSeed: RecordItem[] = [
+  {
+    ...seed('TRF-2026-0045', 'Transfer to Nuwara Eliya Circuit Quarters', 'Under Review', -3, {
+      'Current quarters': quarters[0].name,
+      'Requested district': 'Nuwara Eliya',
+      'Requested region': 'Central Region',
+      'Preferred quarters': quarters[2].name,
+      'Reason for transfer': 'Transfer due to reassignment to Nuwara Eliya Telecom Exchange.',
+      'Additional remarks': 'Climatic suitability & family accommodation required.'
+    }, quarters[2].id),
+    submitted: iso(shift(-3)),
+    updated: iso(shift(-1)),
+    approvalStage: 'Stage 3 - Regional Review (RTOM Nuwara Eliya)',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-3)), note: 'Submitted via Employee Self-Service.', officer: 'Kasun Perera (Employee)' },
+      { status: 'Under Regional Review', day: iso(shift(-1)), note: 'Forwarded to RTOM Nuwara Eliya for vacancy check.', officer: 'RTOM Nuwara Eliya' }
+    ]
+  },
+  {
+    ...seed('TRF-2026-0018', 'Transfer to Kandy Hillside Quarters', 'Under Review', -12, {
+      'Current quarters': quarters[0].name,
+      'Requested district': 'Kandy',
+      'Requested region': 'Central Region',
+      'Preferred quarters': quarters[2].name,
+      'Reason for transfer': 'Transferred to Kandy Regional Office under inter-regional employee rotation program.',
+      'Additional remarks': 'Family relocation requested.'
+    }, quarters[2].id),
+    submitted: iso(shift(-12)),
+    updated: iso(shift(-4)),
+    approvalStage: 'Stage 3 - Regional Review (RTOM Kandy)',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-12)), note: 'Submitted via Employee Self-Service.', officer: 'Kasun Perera (Employee)' },
+      { status: 'Under Regional Review', day: iso(shift(-4)), note: 'Request reviewed by Kandy RTOM Office.', officer: 'RTOM Kandy' }
+    ]
+  },
+  {
+    ...seed('TRF-2026-0032', 'Transfer to Negombo Regional Quarters', 'Submitted', -5, {
+      'Current quarters': quarters[0].name,
+      'Requested district': 'Gampaha',
+      'Requested region': 'Western Region',
+      'Preferred quarters': quarters[1].name,
+      'Reason for transfer': 'Workstation change to Negombo Telecom Exchange & RTOM Office.',
+      'Additional remarks': 'Proximity to new site required.'
+    }, quarters[1].id),
+    submitted: iso(shift(-5)),
+    updated: iso(shift(-5)),
+    approvalStage: 'Stage 2 - Document Verification',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-5)), note: 'Submitted via Employee Self-Service.', officer: 'Kasun Perera (Employee)' }
+    ]
+  },
+  {
+    ...seed('TRF-2025-0889', 'Transfer to Jaffna Town Staff Quarters', 'Under Review', -28, {
+      'Current quarters': quarters[0].name,
+      'Requested district': 'Jaffna',
+      'Requested region': 'Northern Region',
+      'Preferred quarters': quarters[4].name,
+      'Reason for transfer': 'Special assignment to Northern Fiber Network Expansion Project.',
+      'Additional remarks': '6-month official deployment.'
+    }, quarters[4].id),
+    submitted: iso(shift(-28)),
+    updated: iso(shift(-14)),
+    approvalStage: 'Stage 3 - Regional Review (RTOM Jaffna)',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-28)), note: 'Submitted by employee.', officer: 'Kasun Perera' },
+      { status: 'RTOM Jaffna Endorsement', day: iso(shift(-14)), note: 'Reviewed by RTOM Officer T. Thiruchelvam.', officer: 'RTOM Jaffna' }
+    ]
+  },
+  {
+    ...seed('TRF-2025-0512', 'Transfer to Kurunegala Lake Round Quarters', 'Approved', -45, {
+      'Current quarters': quarters[0].name,
+      'Requested district': 'Kurunegala',
+      'Requested region': 'North Western Region',
+      'Preferred quarters': quarters[3].name,
+      'Reason for transfer': 'Promotion to Senior Engineer - North Western Province.',
+      'Additional remarks': 'Official quarters allocation approved.'
+    }, quarters[3].id),
+    submitted: iso(shift(-45)),
+    updated: iso(shift(-30)),
+    approvalStage: 'Completed & Approved',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-45)), note: 'Submitted by employee.', officer: 'Kasun Perera' },
+      { status: 'Approved by DGM HR', day: iso(shift(-30)), note: 'Transfer approved and quarters key handed over.', officer: 'DGM HR Operations' }
+    ]
+  },
+  {
+    ...seed('TRF-2025-0104', 'Transfer to Galle Fort View Quarters', 'Approved', -85, {
+      'Current quarters': quarters[1].name,
+      'Requested district': 'Galle',
+      'Requested region': 'Southern Region',
+      'Preferred quarters': quarters[3].name,
+      'Reason for transfer': 'Official workstation transfer to Galle Regional Exchange.',
+      'Additional remarks': 'Approved by HR Operations.'
+    }, quarters[3].id),
+    submitted: iso(shift(-85)),
+    updated: iso(shift(-70)),
+    approvalStage: 'Completed & Approved',
+    history: [
+      { status: 'Transfer Request Submitted', day: iso(shift(-85)), note: 'Submitted by employee.', officer: 'Kasun Perera' },
+      { status: 'Approved by GM - Southern', day: iso(shift(-70)), note: 'Transfer approved and unit allocated.', officer: 'GM Southern Region' }
+    ]
+  }
+]
+
+export const supportSeed: RecordItem[] = [
+  {
+    ...seed('TKT-2026-0058', 'Solar Hot Water System Thermostat Calibration', 'In Progress', -1, {
+      'Ticket category': 'Maintenance & Repairs',
+      'Subject': 'Solar Hot Water System Thermostat Calibration',
+      'Priority': 'High',
+      'Description': 'Water heating unit in Block A requires temperature sensor recalibration.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-1)),
+    updated: iso(shift(-1)),
+    officerNote: 'Technician dispatched from Regional Power & Energy Division.',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-1)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' },
+      { status: 'Assigned to Technician', day: iso(shift(-1)), note: 'Assigned to Officer W. Bandara.', officer: 'Power & AC Team' }
+    ]
+  },
+  {
+    ...seed('TKT-2026-0042', 'Water Pressure & Metering Inquiry (Block B)', 'Open', -2, {
+      'Ticket category': 'Allocation Issues',
+      'Subject': 'Water Pressure & Metering Inquiry (Block B)',
+      'Priority': 'Normal',
+      'Description': 'Requesting assistance regarding water pressure fluctuations during morning peak hours in Block B.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-2)),
+    updated: iso(shift(-2)),
+    officerNote: 'Ticket assigned to Regional Facility Management Team (Colombo HQ).',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-2)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' }
+    ]
+  },
+  {
+    ...seed('TKT-2026-0033', 'Fiber Broadband Extension in Staff Quarter B-04', 'Open', -6, {
+      'Ticket category': 'Connectivity & IT',
+      'Subject': 'Fiber Broadband Extension in Staff Quarter B-04',
+      'Priority': 'Normal',
+      'Description': 'Requesting corporate internal fiber broadband connection setup for resident remote access.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-6)),
+    updated: iso(shift(-6)),
+    officerNote: 'Forwarded to Regional Broadband Planning Team.',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-6)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' }
+    ]
+  },
+  {
+    ...seed('TKT-2026-0019', 'Payroll Deduction Receipt Discrepancy Query', 'In Progress', -10, {
+      'Ticket category': 'Rental Payments',
+      'Subject': 'Payroll Deduction Receipt Discrepancy Query',
+      'Priority': 'High',
+      'Description': 'Seeking clarification on the March 2025 payroll rental deduction breakdown statement.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-10)),
+    updated: iso(shift(-3)),
+    officerNote: 'Under verification by SLT Payroll & HR Accounts Division.',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-10)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' },
+      { status: 'Under Finance Review', day: iso(shift(-3)), note: 'Referred to HR Finance Team.', officer: 'Accounts Officer' }
+    ]
+  },
+  {
+    ...seed('TKT-2025-0902', 'Reserved Resident Car Parking Bay Allocation', 'Resolved', -40, {
+      'Ticket category': 'Allocation Issues',
+      'Subject': 'Reserved Resident Car Parking Bay Allocation',
+      'Priority': 'Normal',
+      'Description': 'Requesting allocation of designated resident vehicle parking space #12.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-40)),
+    updated: iso(shift(-35)),
+    officerNote: 'Parking slot #12 assigned and gate permit issued.',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-40)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' },
+      { status: 'Resolved & Closed', day: iso(shift(-35)), note: 'Parking permit issued.', officer: 'Estate Admin' }
+    ]
+  },
+  {
+    ...seed('TKT-2025-0780', 'Lease Extension & Agreement Renewal Inquiry', 'Resolved', -60, {
+      'Ticket category': 'General Technical Support',
+      'Subject': 'Lease Extension & Agreement Renewal Inquiry',
+      'Priority': 'Normal',
+      'Description': 'Inquiry regarding agreement auto-renewal guidelines for second-year tenure.',
+      'Contact information': '077 555 0142'
+    }),
+    submitted: iso(shift(-60)),
+    updated: iso(shift(-55)),
+    officerNote: 'Renewal guidelines provided and agreement renewed.',
+    history: [
+      { status: 'Ticket Opened', day: iso(shift(-60)), note: 'Created via Help & Support Portal.', officer: 'Kasun Perera' },
+      { status: 'Resolved', day: iso(shift(-55)), note: 'Information provided.', officer: 'Estates Dept' }
     ]
   }
 ]

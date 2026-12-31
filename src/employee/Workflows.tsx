@@ -17,24 +17,58 @@ const employee = ['Service Number', 'Full Name', 'Department', 'Designation', 'W
 
 export function ApplicationForm({ profile, selected, draft, records, go, save }: { profile: Profile; selected: string; draft?: RecordItem; records: RecordItem[]; go: Go; save: (r: RecordItem) => void }) {
   const [step, setStep] = useState(0), [error, setError] = useState(''), [files, setFiles] = useState<File[]>(draft?.files || []), [complete, setComplete] = useState<RecordItem | null>(null)
-  const q = quarters.find(row => row.id === selected && row.status === 'Available')
-  const [values, setValues] = useState<Record<string, string>>({ 'Preferred quarters': q?.name || '', 'Preferred district': q?.district || '', 'Preferred region': q?.region || '', 'Marital status': profile['Marital Status'], 'Family members': profile['Number of Family Members'], Dependents: profile.Dependents, 'Workplace location': profile['Workplace Location'], ...draft?.fields, ...Object.fromEntries(employee.map(key => [key, profile[key === 'Workstation' ? 'Workplace Location' : key]])) })
+
+  const userCategory = profile['Applicable Rental Category'] || 'Normal Category (10%)'
+  const userRatePct = profile['Rental Percentage'] || 10
+
+  // Filter available quarters matching employee's eligible rental category rate (Admin configures rental category)
+  const eligibleQuarters = quarters.filter(q => q.status === 'Available' && (q.rentalCategory === userCategory || q.rentalPercentage === userRatePct))
+  const availableQuartersList = eligibleQuarters.length ? eligibleQuarters : quarters.filter(q => q.status === 'Available')
+  const availableChoices = availableQuartersList.map(q => q.name)
+
+  const defaultQuarter = quarters.find(row => row.id === selected && row.status === 'Available') || availableQuartersList[0] || quarters[0]
+
+  const [values, setValues] = useState<Record<string, string>>({
+    'Preferred quarters': defaultQuarter?.name || availableChoices[0] || '',
+    'Preferred region': defaultQuarter?.region || '',
+    'Preferred district': defaultQuarter?.district || '',
+    'Marital status': profile['Marital Status'] || 'Married',
+    'Family members': profile['Marital Status'] === 'Married' ? (profile['Number of Family Members'] || '3') : '1',
+    Dependents: profile['Marital Status'] === 'Married' ? (profile.Dependents || '1') : '0',
+    'Workplace location': profile['Workplace Location'],
+    ...draft?.fields,
+    ...Object.fromEntries(employee.map(key => [key, profile[key === 'Workstation' ? 'Workplace Location' : key]]))
+  })
+
+  const isMarried = values['Marital status'] === 'Married'
 
   const specs: Spec[][] = [
     employee.map(k => field(k, { readOnly: true })),
-    [field('Preferred quarters', { required: true, choices: quarters.filter(q => q.status === 'Available').map(q => q.name) }), field('Preferred district', { required: true, choices: districts }), field('Preferred region', { required: true, choices: regions }), field('Preferred location'), field('Monthly rental range', { choices: ['Below LKR 17,000', 'LKR 17,000–20,000', 'Above LKR 20,000'] }), field('Preferred number of rooms', { type: 'number' })],
-    [field('Marital status', { choices: ['Single', 'Married', 'Other', 'Prefer not to say'] }), field('Family members', { type: 'number', required: true }), field('Dependents', { type: 'number' }), field('Additional family information', { area: true })],
+    [
+      field('Preferred quarters', { required: true, choices: availableChoices }),
+      field('Preferred region', { readOnly: true }),
+      field('Marital status', { required: true, choices: ['Single', 'Married'] }),
+      field('Preferred number of rooms', { type: 'number' })
+    ],
+    isMarried ? [
+      field('Family members', { type: 'number', required: true }),
+      field('Dependents', { type: 'number' }),
+      field('Spouse / Family Contact Details', { area: true }),
+      field('Additional family information', { area: true })
+    ] : [
+      field('Family members', { type: 'number', readOnly: true }),
+      field('Dependents', { type: 'number', readOnly: true }),
+    ],
     [field('Reason for request', { area: true, required: true }), field('Current accommodation details', { area: true, required: true }), field('Workplace location', { required: true }), field('Additional remarks', { area: true })], [], [],
   ]
 
   function submit() {
     const missing = checkRequired(specs[step], values)
     if (missing) { setError(`Complete ${missing.label.toLowerCase()} before continuing.`); return }
-    if (step === 2 && Number(values.Dependents) > Number(values['Family members'])) { setError('Dependents cannot exceed the number of family members.'); return }
-    if (step === 1) { const match = quarters.find(q => q.name === values['Preferred quarters']); if (match && (match.district !== values['Preferred district'] || match.region !== values['Preferred region'])) { setError('Select the district and region of your preferred quarters.'); return } }
+    if (step === 2 && isMarried && Number(values.Dependents) > Number(values['Family members'])) { setError('Dependents cannot exceed the number of family members.'); return }
     if (step < 5) { setStep(step + 1); setError(''); return }
     const chosen = quarters.find(q => q.name === values['Preferred quarters'] && q.status === 'Available')
-    if (!chosen) { setError('Choose an available quarters record.'); setStep(1); return }
+    if (!chosen) { setError('Choose an available quarters record matching your category.'); setStep(1); return }
     if (records.some(r => r.id !== draft?.id && r.quarter === chosen.id && !['Draft', 'Rejected', 'Cancelled'].includes(r.status))) { setError('An active demo application already exists for these quarters. Track it in My Applications.'); return }
     const fresh = makeRecord('APP', chosen.name, values, 'Submitted', files)
     const r = { ...fresh, quarter: chosen.id, ...(draft ? { id: draft.id, created: draft.created, history: [...draft.history || [], ...fresh.history || []] } : {}) }
@@ -77,9 +111,40 @@ export function ApplicationForm({ profile, selected, draft, records, go, save }:
         </li>
       )
     })}</ol></Panel>
-      <Panel title={`${step + 1}. ${steps[step]}`} subtitle={step === 4 ? 'Official document requirements are not configured. You can practise with non-sensitive sample files.' : step === 5 ? 'Check your information before submitting to the demo workspace.' : undefined}>
+      <Panel
+        title={`${step + 1}. ${steps[step]}`}
+        subtitle={
+          step === 1 ? 'Select preferred quarters, region, and marital status.' :
+          step === 2 ? (isMarried ? 'Enter family members & spouse details.' : 'Single applicant status selected. No additional family details required.') :
+          step === 4 ? 'Official document requirements are not configured. You can practise with non-sensitive sample files.' :
+          step === 5 ? 'Check your information before submitting.' : undefined
+        }
+      >
         <form onSubmit={e => { e.preventDefault(); submit() }} className="grid gap-5">
-          {step < 4 ? <Inputs specs={specs[step]} values={values} change={(k, v) => { setError(''); if (k === 'Preferred quarters') { const picked = quarters.find(q => q.name === v); setValues({ ...values, [k]: v, 'Preferred district': picked?.district || '', 'Preferred region': picked?.region || '' }) } else setValues({ ...values, [k]: v }) }} /> :
+          {step === 2 && !isMarried && (
+            <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-900 font-semibold flex items-center gap-2">
+              <span className="text-base">👤</span>
+              <div>
+                <strong className="block text-[#073b70]">Single Applicant Status Selected</strong>
+                <span>Family members and dependents details are not required for single applicants.</span>
+              </div>
+            </div>
+          )}
+          {step < 4 ? <Inputs specs={specs[step]} values={values} change={(k, v) => {
+            setError('')
+            if (k === 'Preferred quarters') {
+              const picked = quarters.find(q => q.name === v)
+              setValues({ ...values, [k]: v, 'Preferred district': picked?.district || '', 'Preferred region': picked?.region || '' })
+            } else if (k === 'Marital status') {
+              const married = v === 'Married'
+              setValues({
+                ...values,
+                [k]: v,
+                'Family members': married ? (profile['Number of Family Members'] || '3') : '1',
+                Dependents: married ? (profile.Dependents || '1') : '0'
+              })
+            } else setValues({ ...values, [k]: v })
+          }} /> :
             step === 4 ? <Files files={files} setFiles={setFiles} /> : <><Facts items={Object.entries(values)} /><div className="rounded-xl bg-canvas p-3"><strong>Supporting documents</strong><p className="mt-1 text-muted">{files.length ? files.map(f => f.name).join(', ') : 'No supporting documents added.'}</p></div></>}
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800 font-bold">{error}</p>}
           <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-4"><Button disabled={step === 0} onClick={() => { setStep(step - 1); setError('') }}><ArrowLeft size={16} />Back</Button><div className="flex flex-wrap gap-2"><Button onClick={saveDraft}>Save for later</Button><Button variant="primary" type="submit">{step === 5 ? 'Submit application' : 'Continue'}<ArrowRight size={16} /></Button></div></div>
@@ -132,7 +197,7 @@ export function RecordList({ kind, records, profile, go, save, show, resume, ope
 
   return <>
     <Heading title={settings?.title || 'My applications'} action={action} />
-    <Panel title={kind === 'applications' ? 'Application history' : kind === 'maintenance' ? 'Maintenance history' : kind === 'support' ? 'Ticket history' : 'Request history'}>
+    <Panel title="">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
           <div className="flex-1 min-w-[200px]">
@@ -211,7 +276,7 @@ export function WaitingListView({ go }: { go: Go }) {
 
       <Panel title="Waiting List Queue Status">
         <Table
-          headers={['Waiting Ref', 'Application ID', 'Requested Quarters', 'District', 'Priority Points', 'Queue Position', 'Days Waiting', 'Status Badge']}
+          headers={['Waiting Ref', 'Application ID', 'Quarters', 'District', 'Priority Points', 'Queue Position', 'Days Waiting', 'Status Badge']}
           rows={waitingListSeed.map(wl => [
             <strong key={wl.id} className="text-brand font-black">{wl.id}</strong>,
             wl.fields['Application Reference'],
@@ -234,9 +299,9 @@ export function RejectedApplicationsView({ go }: { go: Go }) {
   return (
     <>
       <Heading title="Rejected Applications History" description="Transparent rejection tracking with notices and re-apply options" />
-      <Panel title="Rejected Applications History">
+      <Panel title="">
         <Table
-          headers={['Application Ref', 'Requested Quarters', 'Rejection Date', 'Rejected Level', 'Rejection Reason', 'Actions']}
+          headers={['Application Ref', 'Quarters', 'Rejection Date', 'Rejected Level', 'Reason', 'Actions']}
           rows={rejectedAppsSeed.map(app => [
             <strong key={app.id} className="text-brand">{app.id}</strong>,
             <span key={app.id} className="max-w-[200px] truncate block font-semibold text-ink" title={app.title}>{app.title}</span>,
@@ -244,8 +309,8 @@ export function RejectedApplicationsView({ go }: { go: Go }) {
             <Badge key={app.id} tone="red">{app.fields['Rejection Level']}</Badge>,
             <span key={app.id} className="text-xs font-medium text-slate-700 max-w-[220px] sm:max-w-[300px] truncate block" title={app.rejectionReason}>{app.rejectionReason}</span>,
             <div key={app.id} className="flex flex-wrap gap-1 justify-end">
-              <Button aria-label="Download Rejection Notice" onClick={() => download(app.rejectionNoticeDoc || 'rejection-notice.txt', `SLTMOBITEL Application Rejection Notice\nRef: ${app.id}\nReason: ${app.rejectionReason}`)}>
-                <Download size={14}/> Notice PDF
+              <Button aria-label="Download Rejection Notice" title="Download Rejection Notice" onClick={() => download(app.rejectionNoticeDoc || 'rejection-notice.txt', `SLTMOBITEL Application Rejection Notice\nRef: ${app.id}\nReason: ${app.rejectionReason}`)}>
+                <Download size={14}/>
               </Button>
               <Button variant="primary" className="text-xs!" onClick={() => go('quarters')}>
                 Re-Apply <ArrowRight size={14}/>

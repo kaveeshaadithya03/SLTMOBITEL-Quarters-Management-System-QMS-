@@ -519,18 +519,18 @@ export function Discovery({ mode, go, favourites, comparison, toggleFavourite, t
 
         {/* Top Search & Interactive Filters Bar */}
         <Panel title={mode === 'quarters' ? 'Search & Filter Quarters' : 'Your Saved Quarters'} action={<Button variant="ghost" className="text-xs!" onClick={clear}><RotateCcw size={14} />Clear all filters</Button>}>
+          <div className="mb-3">
+            <SearchBox value={query} onChange={change(setQuery)} placeholder="Search district, region, town or quarter reference (e.g. Colombo, Peradeniya, SLT-Q-037)…" />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="sm:col-span-2">
-              <SearchBox value={query} onChange={change(setQuery)} placeholder="Search district, region, town or quarter reference (e.g. Colombo, Peradeniya, SLT-Q-037)…" />
-            </div>
-            <Select label="District" value={district} options={districts} onChange={change(setDistrict)} placeholder="All districts" />
-            <Select label="Region / RTOM" value={region} options={regions} onChange={change(setRegion)} placeholder="All regions" />
             <Select label="Quarter Category" value={category} options={categoriesOptions} onChange={change(setCategory)} placeholder="All categories" />
             <Select label="Availability Status" value={status} options={['Available', 'Allocated', 'Maintenance']} onChange={change(setStatus)} placeholder="All statuses" />
             <Select label="Max Monthly Rental (LKR)" value={rent} options={['17000', '18500', '20000', '22500']} onChange={change(setRent)} placeholder="Any rental" />
             <Select label="Min Bedrooms/Rooms" value={room} options={['3', '4', '5']} onChange={change(setRoom)} placeholder="Any rooms" />
             <Select label="Facility" value={facility} options={facilityOptions} onChange={change(setFacility)} placeholder="All facilities" />
             <Select label="Sort Results By" value={sort} options={['Recently added', 'Lowest rental', 'Highest rental', 'Location', 'Availability']} onChange={change(setSort)} allowEmpty={false} />
+            <Select label="District" value={district} options={districts} onChange={change(setDistrict)} placeholder="All districts" />
+            <Select label="Region / RTOM" value={region} options={regions} onChange={change(setRegion)} placeholder="All regions" />
           </div>
         </Panel>
 

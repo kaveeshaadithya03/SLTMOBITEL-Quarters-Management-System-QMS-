@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
-const brandLogo = `${import.meta.env.BASE_URL}slt-logo.png`;
+import brandLogo from "../imports/Gemini_Generated_Image_93f794cde5e3b5aa-1.png";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -41,10 +41,10 @@ import {
   X,
 } from "./icons";
 
-export const card = "rounded-2xl border border-line bg-white shadow-[0_1px_3px_#073b700f] transition-shadow hover:shadow-[0_6px_18px_#073b7012]";
+export const card = "overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_#073b700f] transition-shadow hover:shadow-[0_6px_18px_#073b7012]";
 export const control = "min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus-visible:outline-brand";
 export const buttonStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white px-3.5 text-sm font-extrabold text-ink transition-colors hover:bg-canvas focus-visible:outline-brand disabled:opacity-55";
-export const primaryStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0066b3] px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#00508f] focus-visible:outline-brand disabled:opacity-55";
+export const primaryStyle = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-extrabold text-white transition-colors hover:bg-[#00508f] focus-visible:outline-brand disabled:opacity-55";
 export const inputStyle = control;
 
 export function Button({
@@ -54,9 +54,9 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   const styles = {
-    primary: "bg-[#0066b3] text-white hover:bg-[#00508f]",
+    primary: "bg-brand text-white hover:bg-[#00508f]",
     secondary: "border border-line bg-white text-ink hover:bg-canvas",
-    ghost: "text-[#0066b3] hover:bg-blue-50",
+    ghost: "text-brand hover:bg-blue-50",
     danger: "bg-red-700 text-white hover:bg-red-800",
   };
   return (
@@ -237,22 +237,33 @@ export const adminNavGroups: { label: string; icon: any; pages: [string, any][] 
 ];
 
 export function Brand({ rail = false }: { rail?: boolean }) {
+  const [headerLogoFailed, setHeaderLogoFailed] = useState(false);
+  const headerLogo = `${import.meta.env.BASE_URL}slt-logo.png`;
+  const navLogo = `${import.meta.env.BASE_URL}admin-brand-logo.png`;
+
   if (rail) {
     return (
       <span className="grid justify-items-center gap-1">
         <span className="relative h-9 w-8 overflow-hidden rounded-md">
-          <img src={brandLogo} alt="SLT QMS" className="absolute -top-9 -left-1 size-32 max-w-none" />
+          <img src={navLogo} alt="SLT QMS" className="absolute -top-9 -left-1 size-32 max-w-none" onError={(e) => { e.currentTarget.src = headerLogo; }} />
         </span>
       </span>
     );
   }
   return (
-    <span className="inline-flex min-w-0 items-center gap-3">
-      <img
-        src={brandLogo}
-        alt="SLTMOBITEL"
-        className="h-10 sm:h-12 md:h-14 w-auto max-w-[160px] sm:max-w-[200px] shrink-0 object-contain drop-shadow-xs"
-      />
+    <span className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <span className="relative grid h-10 w-28 shrink-0 place-items-center sm:w-32 lg:w-36">
+        {headerLogoFailed ? (
+          <span className="text-sm font-extrabold text-[#073b70]">SLT QMS</span>
+        ) : (
+          <img
+            src={headerLogo}
+            alt="SLT QMS"
+            className="h-9 sm:h-10 w-auto max-w-full object-contain"
+            onError={() => setHeaderLogoFailed(true)}
+          />
+        )}
+      </span>
       <span className="grid min-w-0 leading-tight">
         <strong className="truncate text-base sm:text-lg font-black tracking-tight text-[#073b70]">Admin Portal</strong>
         <span className="mt-0.5 hidden truncate text-xs font-extrabold text-muted sm:block">Quarters Management System</span>
@@ -275,7 +286,7 @@ export function Sidebar({
   const labelStyle = "whitespace-nowrap text-sm font-bold min-[960px]:-translate-x-2 min-[960px]:opacity-0 min-[960px]:group-hover/rail:translate-x-0 min-[960px]:group-hover/rail:opacity-100 min-[960px]:group-has-[:focus-visible]/rail:translate-x-0 min-[960px]:group-has-[:focus-visible]/rail:opacity-100 transition-[opacity,translate] duration-300 ease-in-out";
 
   return (
-    <div id="portal-navigation" className="sticky top-0 z-40 min-[960px]:fixed min-[960px]:inset-y-0 min-[960px]:left-0 min-[960px]:flex">
+    <div id="portal-navigation" className="sticky top-[var(--vercel-header-height,0px)] z-40 min-[960px]:fixed min-[960px]:top-[var(--vercel-header-height,0px)] min-[960px]:bottom-0 min-[960px]:left-0 min-[960px]:flex">
       <aside
         id="main-navigation"
         aria-label="Admin main navigation"

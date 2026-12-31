@@ -55,7 +55,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [myProfileModalOpen, setMyProfileModalOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [quickReportOpen, setQuickReportOpen] = useState(false);
   const workspace = useWorkspace(initialQuarters);
@@ -119,7 +118,7 @@ export default function App() {
       <Sidebar page={activePage} onNavigate={navigateTo} onLogout={handleLogout} />
 
       <div className="@container/portal min-h-dvh min-w-0 transition-[margin] duration-300 ease-in-out min-[960px]:ml-[calc(var(--rail-width)+var(--section-width))]">
-        <header className="relative z-30 flex min-h-[72px] items-center justify-between gap-2 border-b border-line bg-white/85 backdrop-blur-md px-3 shadow-[0_4px_20px_rgba(7,59,112,0.08)] @min-[600px]/portal:gap-4 @min-[600px]/portal:px-7 min-[960px]:sticky min-[960px]:top-0">
+        <header className="relative z-30 flex min-h-[72px] items-center justify-between gap-2 border-b border-line bg-white/85 backdrop-blur-md px-3 shadow-[0_4px_20px_rgba(7,59,112,0.08)] @min-[600px]/portal:gap-4 @min-[600px]/portal:px-7 min-[960px]:sticky min-[960px]:top-[var(--vercel-header-height,0px)]">
           <div className="flex min-w-0 flex-1 items-center gap-2 @min-[600px]/portal:gap-4">
             <Brand />
             <button
@@ -273,7 +272,7 @@ export default function App() {
 
         {/* MAIN PAGE WORKSPACE */}
         <main className="mx-auto min-w-0 max-w-[1600px] scroll-mt-32 px-4 py-6 pb-24 sm:px-7 md:pb-6 md:pr-20 space-y-5">
-          {/* ROLE SWITCHING SAFETY WARNING BANNER */}2
+          {/* ROLE SWITCHING SAFETY WARNING BANNER */}
 
           {/* ACTION NOTIFICATION TOAST */}
           {message && (
@@ -290,6 +289,11 @@ export default function App() {
             <div className="min-w-0">
               <h1 className="text-2xl font-extrabold tracking-tight text-[#073b70] sm:text-3xl">{activePage}</h1>
               <p className="mt-1 text-sm font-bold text-muted">SLTMOBITEL Enterprise Quarters Management System · Active Role: {activeRole}</p>
+              {activePage === "Register Property" && (
+                <Button variant="secondary" className="mt-3 text-xs!" onClick={() => navigateTo("Property Register")}>
+                  <ArrowRight size={15} className="rotate-180" /> Back
+                </Button>
+              )}
             </div>
 
             {/* Page-Specific Action Buttons */}
@@ -306,12 +310,7 @@ export default function App() {
               )}
               {activePage === "Property Register" && (
                 <Button variant="primary" className="text-xs!" onClick={() => navigateTo("Register Property")}>
-                  <Plus size={15} /> Register New Property
-                </Button>
-              )}
-              {activePage === "Register Property" && (
-                <Button variant="secondary" className="text-xs!" onClick={() => navigateTo("Property Register")}>
-                  <ArrowRight size={15} className="rotate-180" /> Back
+                  <Plus size={15} /> New Property Register
                 </Button>
               )}
               {activePage === "Approvals" && (
@@ -807,108 +806,7 @@ export default function App() {
         />
       )}
 
-      {/* ADMIN MY PROFILE MODAL */}
-      {myProfileModalOpen && (
-        <Dialog title="Administrator Profile & Credentials" onClose={() => setMyProfileModalOpen(false)}>
-          <div className="p-6 space-y-6 font-sans text-ink">
-            {/* Header Banner */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#062447] via-[#073b70] to-[#044230] p-6 text-white shadow-lg border border-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-full border-2 border-white/80 bg-[#dbeafe] shadow-md grid place-items-center">
-                    <img
-                      src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80"
-                      alt="Anusha Rodrigo"
-                      className="size-full object-cover"
-                      onError={(e) => { e.currentTarget.style.display = "none"; }}
-                    />
-                    <span className="text-xl font-extrabold text-[#1b4380]">AR</span>
-                    <span className="absolute bottom-0 right-0 size-4 rounded-full bg-[#00a94f] border-2 border-white" title="Active Admin Session" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-xl font-black text-white">Anusha Rodrigo</h3>
-                      <Badge tone="green">Active Session</Badge>
-                    </div>
-                    <p className="text-xs font-bold text-blue-100 mt-0.5">Senior Manager - ER & IR Division</p>
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded border border-white/20 text-blue-100">
-                        Service ID: SLT-ADM-008
-                      </span>
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-400/30 text-[#6ee7a7]">
-                        Role: {activeRole}
-                      </span>
-                    </div>
-                  </div>
-                </div>
 
-                <Button
-                  variant="secondary"
-                  className="text-xs! bg-white/10! text-white! border-white/20! hover:bg-white/20!"
-                  onClick={() => {
-                    setMyProfileModalOpen(false);
-                    navigateTo("Audit Logs");
-                  }}
-                >
-                  <FileText size={15} /> View My Activity Logs
-                </Button>
-              </div>
-            </div>
-
-            {/* Information Grid */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-line bg-canvas/60 p-4 space-y-3">
-                <h4 className="text-xs font-extrabold text-[#073b70] uppercase tracking-wider flex items-center gap-2 border-b border-line pb-2">
-                  <UserRound size={16} className="text-brand" /> Personal & Employment Details
-                </h4>
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Full Name:</span><strong className="text-ink font-black">Anusha Rodrigo</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">NIC Number:</span><strong className="text-ink font-black">198574102930</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Date of Birth:</span><strong className="text-ink font-black">1985-08-22</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Date of Joining:</span><strong className="text-ink font-black">2010-03-15 (15 Yrs)</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Department:</span><strong className="text-ink font-black">Human Resources & ER/IR</strong></div>
-                  <div className="flex justify-between"><span className="text-muted font-bold">Workplace:</span><strong className="text-ink font-black">Colombo Head Office (Lotus Road)</strong></div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-line bg-canvas/60 p-4 space-y-3">
-                <h4 className="text-xs font-extrabold text-[#073b70] uppercase tracking-wider flex items-center gap-2 border-b border-line pb-2">
-                  <ShieldCheck size={16} className="text-brand" /> Administrative Access & Privileges
-                </h4>
-                <div className="space-y-2 text-xs">
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Assigned System Role:</span><strong className="text-brand font-black">{activeRole}</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Approval Level:</span><strong className="text-emerald-700 font-black">Level 4 & Level 5 (Chief Approver)</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Regional Jurisdiction:</span><strong className="text-ink font-black">All 25 Districts (Islandwide Scope)</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Corporate Email:</span><strong className="text-ink font-black">anusha.rodrigo@slt.lk</strong></div>
-                  <div className="flex justify-between border-b border-line/60 pb-1.5"><span className="text-muted font-bold">Official Extension:</span><strong className="text-ink font-black">011 200 4820 (Ext: 4820)</strong></div>
-                  <div className="flex justify-between"><span className="text-muted font-bold">Mobile Phone:</span><strong className="text-ink font-black">071 498 2010</strong></div>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Actions Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
-              <span className="text-xs text-muted font-bold">
-                Sri Lanka Telecom PLC · Quarters Administration System
-              </span>
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" onClick={() => setMyProfileModalOpen(false)}>
-                  Close
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setMessage("Profile details verified for current session.");
-                    setMyProfileModalOpen(false);
-                  }}
-                >
-                  <CheckCircle2 size={16} /> Save & Verify Profile
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Dialog>
-      )}
     </div>
   );
 }

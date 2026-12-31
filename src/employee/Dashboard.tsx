@@ -7,7 +7,7 @@ export const iconTones = { blue:'bg-blue-100/80 text-[#0066b3] border border-blu
 export type Activity = { title:string; detail:string; when:Date; page:Page }
 export const quick = [
   ['quarters','Find quarters',Search],['apply','Apply for quarters',FilePlus2],['applications','Track application',ClipboardList],
-  ['allocation','My accommodation',House],['rental-info','Rental category rules',FileText],['reports','Export reports',BarChart3],
+  ['allocation','My accommodation',House],['eligibility','Eligibility & Rules',ShieldCheck],['reports','Export reports',BarChart3],
 ] as const
 
 export function Dashboard({go,profile,avatar,applications,maintenance,notices,onApplication}:{go:Go;profile:Profile;avatar:string;applications:RecordItem[];maintenance:RecordItem[];notices:Notice[];activity:Activity[];onApplication:(r:RecordItem)=>void;onNotice:(n:Notice)=>void}) {
@@ -20,7 +20,7 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
     ['quarters','Available Quarters',quarters.filter(q=>q.status==='Available').length,'SLT Verified Housing',Building2,'blue'],
     ['applications','My Applications',applications.length,`${activeApps.length} in progress`,ClipboardList,'violet'],
     ['allocation','Current Allocation','01',current.building,House,'teal'],
-    ['rental-info','Rental Category',profile['Applicable Rental Category'],`${profile['Rental Percentage']}% Deduction Rate`,FileText,'amber'],
+    ['eligibility','Rental Category',profile['Applicable Rental Category'],`${profile['Rental Percentage']}% Deduction Rate`,FileText,'amber'],
     ['maintenance','Maintenance Requests',maintenance.filter(m=>!['Completed','Rejected'].includes(m.status)).length,'Open requests',Wrench,'rose'],
     ['reports','My Reports','06 Available','PDF Export Ready',BarChart3,'blue'],
   ] as const
@@ -77,6 +77,8 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
       </div>
     </section>
 
+
+
     {/* Quick Actions Bar */}
     <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
       {quick.map(([target,label,Icon])=><button key={target} onClick={()=>go(target)} className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-white px-3.5 py-2.5 text-left font-extrabold text-ink transition-all duration-200 hover:border-blue-300 hover:bg-blue-50/50 hover:text-brand hover:-translate-y-0.5 shadow-2xs group">
@@ -94,20 +96,20 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
         <button
           key={page}
           onClick={()=>go(page)}
-          className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-white via-white to-canvas/80 p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0066b3]/50 hover:shadow-lg group shadow-2xs"
+          className="relative overflow-visible rounded-2xl border border-line bg-gradient-to-br from-white via-white to-canvas/80 p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#0066b3]/50 hover:shadow-lg group shadow-2xs cursor-pointer"
         >
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0066b3] to-[#00a94f] opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="absolute top-0 left-3 right-3 h-1 rounded-full bg-gradient-to-r from-[#0066b3] to-[#00a94f] opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
           <span className="mb-3 flex items-start justify-between gap-1">
             <span className={`grid size-10 place-items-center rounded-xl ${iconTones[tone]} shadow-2xs group-hover:scale-110 transition-transform`}>
               <Icon size={20}/>
             </span>
             <ArrowUpRight size={18} className="mt-0.5 text-muted group-hover:text-brand transition-colors"/>
           </span>
-          <span className={`block leading-none font-black text-[#073b70] tracking-tight tabular-nums ${page==='rental-info'||page==='reports'?'text-xs sm:text-sm font-extrabold':'text-2xl sm:text-3xl'}`}>
+          <span className={`block leading-snug font-black text-[#073b70] tracking-tight ${typeof value === 'string' && value.length > 5 ? 'text-xs font-black' : 'text-2xl sm:text-3xl tabular-nums'}`}>
             {typeof value==='number'?String(value).padStart(2,'0'):value}
           </span>
-          <span className="mt-2 block text-xs sm:text-sm leading-tight font-extrabold text-ink">{title}</span>
-          <span className="mt-1.5 flex items-center gap-1.5 text-[11px] leading-tight font-bold text-muted">
+          <span className="mt-2 block text-xs font-black leading-snug text-[#073b70] group-hover:text-[#0066b3] transition-colors">{title}</span>
+          <span className="mt-1 flex items-center gap-1.5 text-[11px] leading-tight font-semibold text-muted">
             <i className={`size-2 shrink-0 rounded-full ${tone==='teal'?'bg-emerald-500':tone==='amber'?'bg-amber-500':'bg-blue-500'} animate-pulse`}/>
             {sub}
           </span>
@@ -154,8 +156,8 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
           const score = getQuarterMatchScore(q, profile)
           const commute = getQuarterCommuteInfo(q)
           return (
-            <div key={q.id} className="relative overflow-hidden rounded-2xl border border-line bg-white p-4 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg flex flex-col justify-between group">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0066b3] via-[#073b70] to-[#00a94f]" />
+            <div key={q.id} className="relative overflow-visible rounded-2xl border border-line bg-white p-4 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg flex flex-col justify-between group">
+              <div className="absolute top-0 left-3 right-3 h-1 rounded-full bg-gradient-to-r from-[#0066b3] via-[#073b70] to-[#00a94f] pointer-events-none" />
               <div>
                 <div className="flex items-center justify-between gap-1 mb-2">
                   <span className="text-xs font-black text-[#073b70] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">{q.id}</span>
@@ -281,124 +283,6 @@ export function Dashboard({go,profile,avatar,applications,maintenance,notices,on
         </Panel>
       </div>
 
-      {/* Monthly Rental Deduction Summary & Visual Breakdown (Hidden)
-      <Panel title="Monthly rental deduction summary & category rules" className="lg:col-span-2" action={<TextLink onClick={()=>go('payments')}>Payment history</TextLink>}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-          <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-50 via-white to-slate-50 p-4 relative overflow-hidden shadow-xs hover:border-blue-300 transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted font-extrabold uppercase tracking-wider">Base Rent</span>
-              <span className="grid size-8 place-items-center rounded-xl bg-blue-100 text-brand">
-                <Wallet size={18}/>
-              </span>
-            </div>
-            <div className="mt-3 text-2xl font-black text-[#073b70]">{money(current.rental)}</div>
-            <div className="mt-1.5 text-xs font-extrabold text-emerald-700 flex items-center gap-1">
-              <CheckCircle2 size={13}/> {current.building}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-slate-50 p-4 relative overflow-hidden shadow-xs hover:border-emerald-300 transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted font-extrabold uppercase tracking-wider">Next Deduction</span>
-              <span className="grid size-8 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
-                <CalendarDays size={18}/>
-              </span>
-            </div>
-            <div className="mt-3 text-2xl font-black text-emerald-950">{date(due)}</div>
-            <div className="mt-1.5 text-xs font-extrabold text-emerald-700 flex items-center gap-1">
-              <TrendingUp size={13}/> Scheduled in next payroll
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-slate-50 p-4 relative overflow-hidden shadow-xs hover:border-purple-300 transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted font-extrabold uppercase tracking-wider">Category Rate</span>
-              <span className="grid size-8 place-items-center rounded-xl bg-purple-100 text-purple-800">
-                <FileText size={18}/>
-              </span>
-            </div>
-            <div className="mt-3 text-lg font-black text-purple-950 truncate">{profile['Applicable Rental Category']}</div>
-            <div className="mt-1.5 text-xs font-extrabold text-purple-700 flex items-center gap-1">
-              <span>{profile['Rental Percentage']}% Deduction Rule</span>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-4 relative overflow-hidden shadow-xs hover:border-amber-300 transition-all">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted font-extrabold uppercase tracking-wider">Payroll Link</span>
-              <span className="grid size-8 place-items-center rounded-xl bg-amber-100 text-amber-800">
-                <ShieldCheck size={18}/>
-              </span>
-            </div>
-            <div className="mt-3 flex items-center gap-1.5">
-              <Badge tone="blue">SLT Payroll Sync Active</Badge>
-            </div>
-            <div className="mt-1.5 text-xs font-extrabold text-slate-600">
-              Auto-reconciled with HR & Finance
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-line p-5 bg-gradient-to-br from-white via-[#f8fafc] to-[#f0f7ff] shadow-sm">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-            <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#073b70] flex items-center gap-2">
-                <TrendingUp size={16} className="text-brand"/> Payroll Rental Deduction Trend
-              </h4>
-              <p className="text-xs text-muted font-medium mt-0.5">SLT Payroll automatic monthly deduction cycle</p>
-            </div>
-            <div className="flex items-center gap-4 text-xs font-bold">
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <span className="size-2.5 rounded-full bg-[#0066b3] inline-block shadow-xs"/> Processed
-              </span>
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <span className="size-2.5 rounded-full bg-[#00a94f] inline-block shadow-xs"/> Current Active
-              </span>
-            </div>
-          </div>
-
-          <div className="relative pt-2 pb-1">
-            <div className="flex items-end justify-between gap-3 h-44 px-2">
-              {recentPayments.map((p, idx) => {
-                const amount = deductionTotal(p)
-                const heightPct = Math.max(30, Math.min(95, (amount / maxPayment) * 90))
-                const isCurrent = idx === recentPayments.length - 1
-                return (
-                  <div key={p.id} className="flex-1 flex flex-col items-center justify-end h-full group relative">
-                    <div className="mb-2 rounded-lg bg-[#073b70] px-2 py-1 text-[11px] font-extrabold text-white shadow-md transition-all group-hover:scale-110">
-                      {money(amount)}
-                    </div>
-                    <div className="w-full max-w-[56px] rounded-2xl bg-canvas p-1 border border-line shadow-inner flex flex-col justify-end h-full">
-                      <div
-                        style={{ height: `${heightPct}%` }}
-                        className={`w-full rounded-xl transition-all duration-300 group-hover:brightness-110 shadow-sm ${
-                          isCurrent
-                            ? 'bg-gradient-to-t from-[#00a94f] via-[#05874c] to-[#34d399]'
-                            : 'bg-gradient-to-t from-[#073b70] via-[#0066b3] to-[#38bdf8]'
-                        }`}
-                      />
-                    </div>
-                    <span className="mt-2 text-xs font-extrabold text-slate-700">
-                      {date(p.month, { month: 'short' })}
-                    </span>
-                    <span className="text-[10px] font-semibold text-muted">
-                      {date(p.month, { year: '2-digit' })}
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between text-xs font-bold text-muted border-t border-line pt-3 gap-2">
-            <span className="flex items-center gap-1 text-[#073b70]">
-              <ShieldCheck size={14} className="text-brand"/> Official Sri Lanka Telecom Deduction Ledger
-            </span>
-            <TextLink onClick={()=>go('payments')}>View full statement breakdown →</TextLink>
-          </div>
-        </div>
-      </Panel>
-      */}
     </div>
   </>
 }

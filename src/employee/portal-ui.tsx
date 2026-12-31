@@ -61,21 +61,21 @@ export function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement>
   return <label className="grid content-start gap-1.5 font-bold">{label}<input className={`${control} font-medium ${props.readOnly ? 'bg-slate-50' : ''}`} {...props} /></label>
 }
 
-export function Area({ label, value, onChange, required }: { label: string; value: string; onChange: (v: string) => void; required?: boolean }) {
-  return <label className="grid gap-1.5 font-bold">{label}<textarea rows={4} required={required} className={`${control} font-medium`} value={value} onChange={e => onChange(e.target.value)} /></label>
+export function Area({ label, value, onChange, required, readOnly }: { label: string; value: string; onChange: (v: string) => void; required?: boolean; readOnly?: boolean }) {
+  return <label className="grid gap-1.5 font-bold">{label}<textarea rows={4} required={required && !readOnly} readOnly={readOnly} className={`${control} font-medium ${readOnly ? 'bg-slate-50 opacity-70 cursor-not-allowed' : ''}`} value={value} onChange={e => onChange(e.target.value)} /></label>
 }
 
 export function Select({ label, options, value, onChange, placeholder = 'Select an option', required, allowEmpty = true }: { label: string; options: readonly string[]; value: string; onChange: (v: string) => void; placeholder?: string; required?: boolean; allowEmpty?: boolean }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), id = useId()
   const items = allowEmpty ? ['', ...options] : options
-  return <div ref={root} className={`relative grid content-start gap-1.5 ${open ? 'z-50' : 'z-10'}`} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={e => {
+  return <div ref={root} className={`relative grid content-start gap-1.5 ${open ? 'z-[120]' : 'z-10'}`} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={e => {
     if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); trigger.current?.focus() }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) { setOpen(true); requestAnimationFrame(() => root.current?.querySelector<HTMLButtonElement>('[role=option]')?.focus()); return } const buttons = [...(root.current?.querySelectorAll<HTMLButtonElement>('[role=option]') || [])]; const i = buttons.indexOf(document.activeElement as HTMLButtonElement); buttons[(i + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length]?.focus() }
   }}>
     {label && <span id={`${id}-label`} className="font-bold">{label}{required ? ' *' : ''}</span>}
     <button ref={trigger} type="button" aria-labelledby={label ? `${id}-label ${id}-value` : `${id}-value`} aria-haspopup="listbox" aria-controls={open ? id : undefined} aria-expanded={open} className={`${control} flex items-center justify-between gap-2 text-left font-semibold`} onClick={() => setOpen(!open)}><span id={`${id}-value`}>{value || placeholder}</span><ChevronDown size={16} className="shrink-0 text-muted" /></button>
-    {open && <div id={id} role="listbox" aria-labelledby={label ? `${id}-label` : undefined} className="absolute top-full left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-2xl">{items.map(item => <button type="button" role="option" aria-selected={item === value} key={item} onClick={() => { onChange(item); setOpen(false); trigger.current?.focus() }} className="flex min-h-10 w-full items-center justify-between gap-1 rounded-lg px-3 text-left hover:bg-blue-50 focus-visible:outline-brand">{item || placeholder}{item === value && <Check size={16} />}</button>)}</div>}
+    {open && <div id={id} role="listbox" aria-labelledby={label ? `${id}-label` : undefined} className="absolute top-full left-0 right-0 z-[120] mt-1 max-h-60 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-2xl">{items.map(item => <button type="button" role="option" aria-selected={item === value} key={item} onClick={() => { onChange(item); setOpen(false); trigger.current?.focus() }} className="flex min-h-10 w-full items-center justify-between gap-1 rounded-lg px-3 text-left hover:bg-blue-50 focus-visible:outline-brand">{item || placeholder}{item === value && <Check size={16} />}</button>)}</div>}
   </div>
 }
 
@@ -87,17 +87,20 @@ export function Heading({ title, description, action }: { title: string; descrip
   return <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[27px] leading-tight font-extrabold tracking-[-.035em] sm:text-[32px]">{title}</h1>{description && <p className="mt-1.5 text-muted">{description}</p>}</div>{action}</div>
 }
 
-export function Panel({ title, subtitle, action, children, className = '' }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({ title, subtitle, action, children, className = '' }: { title?: string; subtitle?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  const hasHeader = Boolean((title && title.trim()) || subtitle || action)
   return (
-    <section className={`${card} min-w-0 p-5 relative ${className}`}>
-      <div className="absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#073b70]/20 via-[#0066b3]/30 to-[#00a94f]/20" />
-      <div className="mb-[18px] flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div>
-          <h2 className="text-[18px] font-black tracking-[-.035em] text-[#073b70]">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm font-medium text-muted">{subtitle}</p>}
+    <section className={`${card} min-w-0 p-5 relative overflow-hidden ${className}`}>
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#073b70]/20 via-[#0066b3]/30 to-[#00a94f]/20" />
+      {hasHeader && (
+        <div className="mb-[18px] flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <div>
+            {title && title.trim() && <h2 className="text-[18px] font-black tracking-[-.035em] text-[#073b70]">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-sm font-medium text-muted">{subtitle}</p>}
+          </div>
+          {action}
         </div>
-        {action}
-      </div>
+      )}
       {children}
     </section>
   )
@@ -111,12 +114,13 @@ export function Empty({ title, description, action }: { title: string; descripti
   return <div className="grid justify-items-center gap-2 rounded-xl border border-dashed border-line bg-canvas px-4 py-9 text-center"><FolderOpen className="mb-1 text-brand" /><strong>{title}</strong><p className="max-w-lg text-muted">{description}</p>{action}</div>
 }
 
-export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows: ReactNode[][]; pageSize?: number }) {
+export function Table({ headers, rows, pageSize: initialPageSize = 8 }: { headers: string[]; rows: ReactNode[][]; pageSize?: number }) {
   const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(initialPageSize)
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [rows.length])
+  }, [rows.length, pageSize])
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
   const pageIndex = Math.min(currentPage, totalPages)
@@ -124,19 +128,19 @@ export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border border-line relative">
-        <table className="w-full text-left text-sm border-collapse">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-2xs">
+        <table className="w-full text-left text-xs sm:text-sm border-collapse">
           <thead className="bg-[#072d55] text-white">
-            <tr>
+            <tr className="border-0">
               {headers.map((h, i) => {
                 const isActions = h.toLowerCase() === 'actions' || h.toLowerCase() === 'action'
                 return (
                   <th
                     scope="col"
                     key={i}
-                    className={`px-4 py-3 font-extrabold whitespace-nowrap ${
+                    className={`px-3.5 py-2.5 font-extrabold whitespace-nowrap border-0 ${
                       isActions
-                        ? 'sticky right-0 bg-[#072d55] z-20 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.15)] border-l border-blue-900/60'
+                        ? 'sticky right-0 bg-[#072d55] z-20 text-right'
                         : ''
                     }`}
                   >
@@ -146,9 +150,9 @@ export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-line/70">
             {paginatedRows.map((r, i) => (
-              <tr key={i} className="border-t border-line hover:bg-slate-50 group">
+              <tr key={i} className="hover:bg-blue-50/40 group transition-colors">
                 {r.map((cell, j) => {
                   const headerName = headers[j] || ''
                   const isActions = headerName.toLowerCase() === 'actions' || headerName.toLowerCase() === 'action'
@@ -157,9 +161,9 @@ export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows
                   return (
                     <td
                       key={j}
-                      className={`px-4 py-2.5 align-middle whitespace-nowrap ${
+                      className={`px-3.5 py-2.5 align-middle whitespace-nowrap border-0 ${
                         isActions
-                          ? 'sticky right-0 bg-white group-hover:bg-slate-50 z-10 text-right shadow-[-6px_0_12px_rgba(0,0,0,0.08)] border-l border-line'
+                          ? 'sticky right-0 bg-white group-hover:bg-[#f2f7fc] z-10 text-right'
                           : ''
                       }`}
                     >
@@ -167,7 +171,7 @@ export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows
                         <span
                           className={`block ${
                             isLongCol || cell.length > 18
-                              ? 'max-w-[150px] sm:max-w-[220px] truncate align-middle'
+                              ? 'max-w-[140px] sm:max-w-[220px] truncate align-middle'
                               : ''
                           }`}
                           title={cell}
@@ -186,41 +190,86 @@ export function Table({ headers, rows, pageSize = 8 }: { headers: string[]; rows
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs font-bold text-slate-700">
-          <span className="text-muted">
-            Showing <strong className="text-ink">{(pageIndex - 1) * pageSize + 1}</strong> to <strong className="text-ink">{Math.min(pageIndex * pageSize, rows.length)}</strong> of <strong className="text-ink">{rows.length}</strong> entries
-          </span>
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/80 bg-canvas/60 px-3.5 py-2 text-xs font-bold text-slate-700">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-muted">
+              Showing <strong className="text-ink">{(pageIndex - 1) * pageSize + 1}</strong> to <strong className="text-ink">{Math.min(pageIndex * pageSize, rows.length)}</strong> of <strong className="text-ink">{rows.length}</strong> entries
+            </span>
+            <div className="flex items-center gap-1.5 text-muted">
+              <label htmlFor="table-page-size" className="text-[11px] font-bold">Per page:</label>
+              <select
+                id="table-page-size"
+                value={pageSize}
+                onChange={e => setPageSize(Number(e.target.value))}
+                className="rounded-lg border border-line bg-white px-2 py-1 text-xs font-bold text-ink focus:border-[#0066b3] focus:outline-none"
+              >
+                <option value={5}>5</option>
+                <option value={8}>8</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+              </select>
+            </div>
+          </div>
+
           <div className="flex items-center gap-1">
             <button
               type="button"
               disabled={pageIndex <= 1}
-              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+              onClick={() => setCurrentPage(1)}
+              title="First page"
+              className="grid size-7.5 place-items-center rounded-lg border border-line bg-white text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
             >
-              <ChevronLeft size={14} /> Previous
+              «
             </button>
-            {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(pNum => (
-              <button
-                key={pNum}
-                type="button"
-                onClick={() => setCurrentPage(pNum)}
-                className={`grid size-8 place-items-center rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
-                  pNum === pageIndex
-                    ? 'bg-[#073b70] text-white shadow-xs'
-                    : 'border border-line bg-white text-slate-700 hover:bg-blue-50 hover:text-brand'
-                }`}
-              >
-                {pNum}
-              </button>
-            ))}
+            <button
+              type="button"
+              disabled={pageIndex <= 1}
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+            >
+              <ChevronLeft size={14} /> Prev
+            </button>
+
+            {Array.from({ length: totalPages }, (_, idx) => idx + 1)
+              .filter(p => p === 1 || p === totalPages || Math.abs(p - pageIndex) <= 1)
+              .map((pNum, idx, arr) => {
+                const prevNum = arr[idx - 1]
+                const showEllipsis = prevNum && pNum - prevNum > 1
+                return (
+                  <span key={pNum} className="flex items-center gap-1">
+                    {showEllipsis && <span className="px-1 text-muted">…</span>}
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(pNum)}
+                      className={`grid size-7.5 place-items-center rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                        pNum === pageIndex
+                          ? 'bg-[#073b70] text-white shadow-xs'
+                          : 'border border-line bg-white text-slate-700 hover:bg-blue-50 hover:text-brand'
+                      }`}
+                    >
+                      {pNum}
+                    </button>
+                  </span>
+                )
+              })}
+
             <button
               type="button"
               disabled={pageIndex >= totalPages}
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+              className="inline-flex min-h-7.5 items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-xs font-extrabold text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
             >
               Next <ChevronRight size={14} />
+            </button>
+            <button
+              type="button"
+              disabled={pageIndex >= totalPages}
+              onClick={() => setCurrentPage(totalPages)}
+              title="Last page"
+              className="grid size-7.5 place-items-center rounded-lg border border-line bg-white text-ink hover:bg-blue-50 hover:text-brand disabled:opacity-40 transition-all cursor-pointer"
+            >
+              »
             </button>
           </div>
         </div>
@@ -435,29 +484,27 @@ export function InspectionBookingView({ quarterName }: { quarterName: string }) 
 }
 
 export function OfficialDocumentLetterhead({ title, refNo, dateStr, children }: { title: string; refNo: string; dateStr: string; children: ReactNode }) {
-  const logo = `${import.meta.env.BASE_URL}slt-logo.png`
+  const logo = `${import.meta.env.BASE_URL}sltmobitel-logo.webp`
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 shadow-md text-ink font-sans space-y-4">
-      <div className="flex flex-wrap items-center justify-between border-b-2 border-brand pb-3.5 gap-3">
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="SLTMOBITEL" className="h-10 w-auto object-contain" />
+    <div id="slt-letterhead-document" className="slt-letterhead rounded-2xl border border-line bg-white p-5 shadow-md text-ink font-sans space-y-4">
+      <div className="relative flex flex-wrap items-center justify-between border-b-2 border-[#073b70] pb-4 gap-3 after:absolute after:bottom-[-4px] after:left-0 after:h-1 after:w-16 after:bg-[#00a94f]">
+        <div className="flex items-center gap-4">
+          <img src={logo} alt="SLTMOBITEL" className="h-auto w-40 max-w-full object-contain" />
           <div>
-            <strong className="block text-sm font-extrabold text-[#073b70]">SRI LANKA TELECOM PLC</strong>
-            <span className="text-[11px] text-muted font-bold block">Quarters & Accommodation Administration Division</span>
-            <span className="text-[10px] text-muted block">Lotus Road, Colombo 01, Sri Lanka</span>
+            <strong className="block text-sm font-extrabold tracking-wide text-[#073b70]">SRI LANKA TELECOM PLC</strong>
+            <span className="text-[11px] text-muted font-bold block">Quarters Management System</span>
+            <span className="text-[10px] text-muted block">Lotus Road, Colombo 01, Sri Lanka · www.slt.lk</span>
           </div>
         </div>
         <div className="text-right text-xs font-bold">
-          <span className="inline-block rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-brand">Ref: {refNo}</span>
+          <span className="inline-block border-l-2 border-[#00a94f] px-2.5 py-1 text-[#073b70]">Ref: {refNo}</span>
           <span className="block text-muted text-[11px] mt-1">Date: {dateStr}</span>
         </div>
       </div>
 
-      <div className="text-center py-1">
+      <div className="border-b border-line py-2">
         <h3 className="text-base font-extrabold uppercase tracking-wider text-[#073b70]">{title}</h3>
-        <span className="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 px-3 py-0.5 rounded-full border border-emerald-200 inline-block mt-1">
-          Official SLTMOBITEL Electronic Verification Copy
-        </span>
+        <span className="mt-1 inline-block text-[10px] font-bold uppercase tracking-wider text-muted">Employee Quarters Administration</span>
       </div>
 
       <div className="text-xs leading-relaxed space-y-3 font-medium text-slate-800">
@@ -466,15 +513,12 @@ export function OfficialDocumentLetterhead({ title, refNo, dateStr, children }: 
 
       <div className="mt-5 border-t border-line pt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <div className="grid size-12 place-items-center rounded-lg border-2 border-slate-300 bg-slate-50 font-mono text-[9px] text-center p-1 font-bold text-slate-600">
-            [ QR SEAL ]<br />VERIFIED
-          </div>
           <div className="text-[11px] text-muted">
-            <strong className="block text-ink">Authorized Officer Signature</strong>
-            <span>Senior Manager - HR & Employee Accommodation</span>
+            <strong className="block text-ink">Employee Quarters Administration</strong>
+            <span>Sri Lanka Telecom PLC</span>
           </div>
         </div>
-        <Button variant="primary" className="text-xs! px-4!" onClick={() => window.print()}>
+        <Button variant="primary" className="no-print text-xs! px-4!" onClick={() => window.print()}>
           Print / Export Letterhead PDF
         </Button>
       </div>

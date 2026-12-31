@@ -11,7 +11,7 @@ import { Discovery } from './Discovery'
 import { Allocation, Announcements, Calendar, DocumentDetail, DocumentView, Eligibility, Notifications, Payments, ProfileView, Settings, RentalInfoView, ReportsView } from './Services'
 import { ApplicationForm, ApprovalTrackingView, RecordDetails, RecordList, RejectedApplicationsView, WaitingListView } from './Workflows'
 import type { Flow } from './Workflows'
-import { appSeed, date, docSeed, handoversSeed, image, iso, maintenanceSeed, nav, noticeCategories, noticeSeed, profileSeed, renovationsSeed, shift } from './portal-data'
+import { appSeed, date, docSeed, handoversSeed, image, iso, maintenanceSeed, nav, noticeCategories, noticeSeed, profileSeed, renovationsSeed, shift, supportSeed, transfersSeed } from './portal-data'
 import type { DocumentItem, Notice, Page, Quarter, RecordItem } from './portal-data'
 import { Button, card, Empty, Field, Files, Modal, SearchBox } from './portal-ui'
 
@@ -26,6 +26,7 @@ function getRoute(): Route {
 }
 
 function Brand({ rail = false }: { rail?: boolean }) {
+  const [headerLogoFailed, setHeaderLogoFailed] = useState(false)
   const headerLogo = `${import.meta.env.BASE_URL}slt-logo.png`
   const navLogo = `${import.meta.env.BASE_URL}admin-brand-logo.png`
   if (rail) {
@@ -38,12 +39,19 @@ function Brand({ rail = false }: { rail?: boolean }) {
     )
   }
   return (
-    <span className="inline-flex min-w-0 items-center gap-3">
-      <img
-        src={headerLogo}
-        alt="SLTMOBITEL"
-        className="h-10 sm:h-12 md:h-14 w-auto max-w-[160px] sm:max-w-[200px] shrink-0 object-contain drop-shadow-xs"
-      />
+    <span className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <span className="relative flex h-10 sm:h-12 w-auto shrink-0 items-center overflow-hidden py-1">
+        {headerLogoFailed ? (
+          <span className="text-sm font-extrabold text-[#073b70]">SLT QMS</span>
+        ) : (
+          <img
+            src={headerLogo}
+            alt="SLT QMS"
+            className="h-9 sm:h-11 w-auto object-contain max-w-[150px] drop-shadow-xs"
+            onError={() => setHeaderLogoFailed(true)}
+          />
+        )}
+      </span>
       <span className="grid min-w-0 leading-tight">
         <strong className="truncate text-base sm:text-lg font-black tracking-tight text-[#073b70]">Employee Portal</strong>
         <span className="mt-0.5 hidden truncate text-xs font-extrabold text-muted sm:block">Quarters Management System</span>
@@ -57,7 +65,7 @@ const employeeNavGroups: { label: string; icon: any; ids: string[] }[] = [
   { label: 'Quarters Discovery', icon: Building2, ids: ['quarters', 'favourites', 'compare', 'eligibility'] },
   { label: 'My Applications', icon: ClipboardList, ids: ['apply', 'applications', 'approval-tracking', 'waiting-list', 'rejected-applications'] },
   { label: 'My Accommodation', icon: House, ids: ['allocation', 'agreements', 'transfers', 'handover'] },
-  { label: 'Finance & Payments', icon: Wallet, ids: ['payments', 'rental-info', 'reports'] },
+  { label: 'Finance & Payments', icon: Wallet, ids: ['payments', 'reports'] },
   { label: 'Maintenance', icon: Wrench, ids: ['maintenance', 'renovations'] },
   { label: 'My Documents', icon: FolderOpen, ids: ['documents'] },
   { label: 'Settings', icon: SettingsIcon, ids: ['settings'] },
@@ -98,12 +106,9 @@ function Login({ enter }: { enter: () => void }) {
             <img
               src={`${import.meta.env.BASE_URL}slt-logo.png`}
               alt="SLTMOBITEL"
-              className="h-16 sm:h-20 w-auto max-w-[220px] shrink-0 object-contain drop-shadow-md"
+              className="h-16 sm:h-20 w-auto max-w-[220px] shrink-0 object-contain drop-shadow-md pt-1"
             />
             <div className="grid leading-tight border-l-0 sm:border-l-2 border-[#0066b3]/25 sm:pl-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-extrabold text-[#0066b3] w-fit mb-1 border border-blue-100">
-                <ShieldCheck size={13} /> Official Staff Portal
-              </span>
               <strong className="text-xl sm:text-2xl font-black tracking-tight text-[#073b70]">Employee Portal</strong>
               <span className="text-xs font-bold text-muted mt-0.5">Quarters Management System</span>
             </div>
@@ -166,7 +171,6 @@ function Login({ enter }: { enter: () => void }) {
             <span className="size-2 rounded-full bg-[#00a94f] animate-pulse" />
             SLTMOBITEL Enterprise Network
           </div>
-          <span className="text-xs font-bold text-blue-200">v2.4 Production</span>
         </div>
 
         <div className="my-auto max-w-xl space-y-6">
@@ -248,8 +252,8 @@ export default function App() {
   const [language, setLanguage] = useState('English')
   const [applications, setApplications] = useState<RecordItem[]>(appSeed)
   const [maintenance, setMaintenance] = useState(maintenanceSeed)
-  const [support, setSupport] = useState<RecordItem[]>([])
-  const [transfers, setTransfers] = useState<RecordItem[]>([])
+  const [support, setSupport] = useState<RecordItem[]>(supportSeed)
+  const [transfers, setTransfers] = useState<RecordItem[]>(transfersSeed)
   const [renewals, setRenewals] = useState<RecordItem[]>([])
   const [docs, setDocs] = useState(docSeed)
   const [notices, setNotices] = useState(noticeSeed)
@@ -361,7 +365,7 @@ export default function App() {
     case 'allocation': case 'agreements':
       view = <Allocation key={page} agreement={page === 'agreements'} go={go} renewals={renewals} onDoc={setDocView} onRenew={r => save('agreements', r)} onRecord={showRecord('agreements')} onMaintenance={() => { setOpenCreate(true); go('maintenance') }} />; break
     case 'payments': view = <Payments />; break
-    case 'rental-info': view = <RentalInfoView profile={profile} />; break
+    // case 'rental-info': view = <RentalInfoView profile={profile} />; break
     case 'reports': view = <ReportsView profile={profile} applications={applications} />; break
     case 'documents': view = <DocumentView docs={docs} save={d => setDocs(all => [d, ...all.filter(v => v.id !== d.id)])} open={setDocView} toast={toast} />; break
     case 'calendar': view = <Calendar go={go} applications={applications} maintenance={maintenance} />; break
@@ -387,7 +391,7 @@ export default function App() {
       <a inert={drawer} href="#portal-content" onClick={e => { e.preventDefault(); document.getElementById('portal-content')?.focus() }} className="fixed top-1 left-1 z-[90] -translate-y-[150%] rounded-xl bg-white px-4 py-3 font-extrabold text-brand focus:translate-y-0">Skip to content</a>
       {drawer && <div aria-hidden="true" className="fixed inset-0 z-40 bg-slate-950/55 md:hidden" onClick={dismissNavigation} />}
       <div id="portal-navigation"
-        className={`pointer-events-none fixed inset-y-0 left-0 z-50 transition-[width] duration-300 ease-in-out ${navHovered ? 'w-[230px]' : 'w-[72px]'} ${drawer ? 'block' : 'hidden md:block'}`}
+        className={`pointer-events-none fixed top-[var(--vercel-header-height,0px)] bottom-0 left-0 z-50 transition-[width] duration-300 ease-in-out ${navHovered ? 'w-[230px]' : 'w-[72px]'} ${drawer ? 'block' : 'hidden md:block'}`}
         onPointerEnter={() => { stopHover(); setNavHovered(true) }}
         onPointerLeave={e => { if (e.pointerType === 'mouse') { stopHover(); setNavHovered(false); hoverTimer.current = window.setTimeout(() => setHoverSection(null), 130) } }}
         onBlur={e => { if (!drawer && !e.currentTarget.contains(e.relatedTarget)) { setNavHovered(false); resetNavigation() } }}>
@@ -435,12 +439,11 @@ export default function App() {
           desktopLeftMargin === 230 ? 'md:ml-[230px]' :
           'md:ml-[72px]'
         }`}>
-        <header className="sticky top-0 z-30 flex min-h-[72px] flex-wrap items-center justify-between gap-2 border-b border-line/80 bg-white/90 backdrop-blur-md px-3 shadow-[0_2px_12px_#073b700d] sm:px-6 lg:px-8 relative">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#073b70] via-[#0066b3] to-[#00a94f]" />
+        <header className="sticky top-[var(--vercel-header-height,0px)] z-30 flex min-h-[72px] flex-wrap items-center justify-between gap-2 border-b border-line/80 bg-white/90 backdrop-blur-md px-3 py-2 shadow-[0_2px_12px_#073b700d] sm:px-6 lg:px-8 relative">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button ref={drawerTrigger} type="button" className="grid size-10 shrink-0 place-items-center rounded-xl text-brand hover:bg-blue-50 md:hidden" aria-label="Open navigation" aria-controls="portal-navigation" aria-expanded={drawer} onClick={() => { setMenu(null); setDrawer(true); setOpenSection(employeeNavGroups.find(g => g.ids.includes(route as string))?.label || 'Quarters Discovery') }}><Menu size={20} /></button>
-            <button onClick={() => go('dashboard')} aria-label="SLT Quarters home" className="min-h-11 min-w-0 text-left shrink-0"><Brand /></button>
-            <button onClick={() => { setMenu(null); setSearchOpen(true) }} aria-label="Search portal" className="hidden sm:flex min-h-10 items-center justify-start gap-2.5 rounded-xl border border-line bg-canvas px-3 text-left text-muted hover:bg-blue-50/60 hover:border-blue-200 sm:min-w-[180px] lg:min-w-[260px] sm:ml-2">
+            <button onClick={() => go('dashboard')} aria-label="SLT Quarters home" className="min-h-11 min-w-0 text-left"><Brand /></button>
+            <button onClick={() => { setMenu(null); setSearchOpen(true) }} aria-label="Search portal" className="hidden sm:flex min-h-10 min-w-0 items-center justify-start gap-2.5 rounded-xl border border-line bg-canvas px-3 text-left text-muted hover:bg-blue-50/60 hover:border-blue-200 sm:w-[180px] lg:w-[260px] sm:ml-2">
               <Search size={16} className="text-brand shrink-0" />
               <span className="flex-1 text-left font-medium text-xs truncate">Search portal (Ctrl+K)…</span>
             </button>
