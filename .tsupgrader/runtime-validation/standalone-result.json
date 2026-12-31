@@ -1,13 +1,13 @@
 {
   "planHash": "5373027f791185275e5a745f492de36a3cb0583206e83a280b7b8a0615116b60",
   "phase": "standalone",
-  "recordedAtUtc": "2026-12-31T10:09:34.4652200Z",
+  "recordedAtUtc": "2026-12-31T10:38:33.5510602Z",
   "retryCount": 0,
   "resetBaseline": false,
   "complete": true,
   "result": {
     "setupSucceeded": true,
-    "setupDurationMs": 8945,
+    "setupDurationMs": 79037,
     "setupFailureOutput": null,
     "assertions": [
       {
@@ -20,7 +20,7 @@
         "skippedReason": null,
         "exitCode": 0,
         "outputSample": "",
-        "durationMs": 7497
+        "durationMs": 49480
       },
       {
         "name": "production-build",
@@ -31,8 +31,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "\r\n\u003E slt-qms-vercel-deployment@1.0.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v5.4.14 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u001B[32m\u2713\u001B[39m 2288 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                                 \u001B[39m\u001B[1m\u001B[2m  0.61 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.40 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/leaflet-CIGW-MKW.css                \u001B[39m\u001B[1m\u001B[2m 15.61 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  6.46 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-CfA_3pru.css                  \u001B[39m\u001B[1m\u001B[2m134.28 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 19.72 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/printer-BooQ-8st.js                 \u001B[39m\u001B[1m\u001B[2m  0.35 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.26 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/shield-check-CryzS3w_.js            \u001B[39m\u001B[1m\u001B[2m  0.35 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.27 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/eye-D7oObtU6.js                     \u001B[39m\u001B[1m\u001B[2m  0.39 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.26 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/x-LFNR4fRz.js                       \u001B[39m\u001B[1m\u001B[2m  2.49 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  1.01 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/GoogleDriveVideoPlayer-B3OjABu3.js  \u001B[39m\u001B[1m\u001B[2m  9.11 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  3.13 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/GoogleDrivePdfViewer-BwRiMjkZ.js    \u001B[39m\u001B[1m\u001B[2m  9.37 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  3.40 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/SystemDocumentationHub-JqYL06f3.js  \u001B[39m\u001B[1m\u001B[2m 45.69 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 11.86 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/leaflet-CLDsrmgU.js                 \u001B[39m\u001B[1m\u001B[2m149.59 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 43.29 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-52Fuu4Db.js                   \u001B[39m\u001B[1m\u001B[2m240.66 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 74.78 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/App-D0knbMaR.js                     \u001B[39m\u001B[1m\u001B[2m258.39 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 71.94 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/App-j6w66Rvz.js                     \u001B[39m\u001B[1m\u001B[2m266.37 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 65.81 kB\u001B[22m\r\n\u001B[32m\u2713 built in 2.73s\u001B[39m\r\n",
-        "durationMs": 6952
+        "outputSample": "\r\n\u003E slt-qms-vercel-deployment@1.0.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v5.4.14 \u001B[32mbuilding for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u001B[32m\u2713\u001B[39m 2288 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                                 \u001B[39m\u001B[1m\u001B[2m  0.61 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.40 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/leaflet-CIGW-MKW.css                \u001B[39m\u001B[1m\u001B[2m 15.61 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  6.46 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-CfA_3pru.css                  \u001B[39m\u001B[1m\u001B[2m134.28 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 19.72 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/printer-BooQ-8st.js                 \u001B[39m\u001B[1m\u001B[2m  0.35 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.26 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/shield-check-CryzS3w_.js            \u001B[39m\u001B[1m\u001B[2m  0.35 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.27 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/eye-D7oObtU6.js                     \u001B[39m\u001B[1m\u001B[2m  0.39 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  0.26 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/x-LFNR4fRz.js                       \u001B[39m\u001B[1m\u001B[2m  2.49 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  1.01 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/GoogleDriveVideoPlayer-B3OjABu3.js  \u001B[39m\u001B[1m\u001B[2m  9.11 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  3.13 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/GoogleDrivePdfViewer-BwRiMjkZ.js    \u001B[39m\u001B[1m\u001B[2m  9.37 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  3.40 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/SystemDocumentationHub-JqYL06f3.js  \u001B[39m\u001B[1m\u001B[2m 45.69 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 11.86 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/leaflet-CLDsrmgU.js                 \u001B[39m\u001B[1m\u001B[2m149.59 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 43.29 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-52Fuu4Db.js                   \u001B[39m\u001B[1m\u001B[2m240.66 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 74.78 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/App-D0knbMaR.js                     \u001B[39m\u001B[1m\u001B[2m258.39 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 71.94 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/App-j6w66Rvz.js                     \u001B[39m\u001B[1m\u001B[2m266.37 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip: 65.81 kB\u001B[22m\r\n\u001B[32m\u2713 built in 4.09s\u001B[39m\r\n",
+        "durationMs": 7535
       },
       {
         "name": "tests-pass",
@@ -43,8 +43,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "\r\n\u003E slt-qms-vercel-deployment@1.0.0 test\r\n\u003E vitest run\r\n\r\n\r\n\u001B[1m\u001B[7m\u001B[36m RUN \u001B[39m\u001B[27m\u001B[22m \u001B[36mv2.1.9 \u001B[39m\u001B[90mD:/SLT/QMS project/project/vercel\u001B[39m\r\n\r\n \u001B[32m\u2713\u001B[39m src/__tests__/deployment-shell.test.tsx \u001B[2m(\u001B[22m\u001B[2m2 tests\u001B[22m\u001B[2m)\u001B[22m\u001B[90m 16\u001B[2mms\u001B[22m\u001B[39m\r\n\r\n\u001B[2m Test Files \u001B[22m \u001B[1m\u001B[32m1 passed\u001B[39m\u001B[22m\u001B[90m (1)\u001B[39m\r\n\u001B[2m      Tests \u001B[22m \u001B[1m\u001B[32m2 passed\u001B[39m\u001B[22m\u001B[90m (2)\u001B[39m\r\n\u001B[2m   Start at \u001B[22m 15:39:27\r\n\u001B[2m   Duration \u001B[22m 1.17s\u001B[2m (transform 178ms, setup 0ms, collect 809ms, tests 16ms, environment 0ms, prepare 89ms)\u001B[22m\r\n\r\n",
-        "durationMs": 2813,
+        "outputSample": "\r\n\u003E slt-qms-vercel-deployment@1.0.0 test\r\n\u003E vitest run\r\n\r\n\r\n\u001B[1m\u001B[7m\u001B[36m RUN \u001B[39m\u001B[27m\u001B[22m \u001B[36mv2.1.9 \u001B[39m\u001B[90mD:/SLT/QMS project/project/vercel\u001B[39m\r\n\r\n \u001B[32m\u2713\u001B[39m src/__tests__/deployment-shell.test.tsx \u001B[2m(\u001B[22m\u001B[2m2 tests\u001B[22m\u001B[2m)\u001B[22m\u001B[90m 25\u001B[2mms\u001B[22m\u001B[39m\r\n\r\n\u001B[2m Test Files \u001B[22m \u001B[1m\u001B[32m1 passed\u001B[39m\u001B[22m\u001B[90m (1)\u001B[39m\r\n\u001B[2m      Tests \u001B[22m \u001B[1m\u001B[32m2 passed\u001B[39m\u001B[22m\u001B[90m (2)\u001B[39m\r\n\u001B[2m   Start at \u001B[22m 16:08:29\r\n\u001B[2m   Duration \u001B[22m 1.51s\u001B[2m (transform 271ms, setup 0ms, collect 1.03s, tests 25ms, environment 0ms, prepare 92ms)\u001B[22m\r\n\r\n",
+        "durationMs": 17664,
         "testResults": {
           "testFramework": "vitest",
           "runnerDetectedFrom": "package_json",
@@ -64,8 +64,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": null,
-        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003E\nimport RefreshRuntime from \u0022/@react-refresh\u0022\nRefreshRuntime.injectIntoGlobalHook(window)\nwindow.$RefreshReg$ = () =\u003E {}\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type\nwindow.__vite_plugin_react_preamble_installed__ = true\n\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 href=\u0022/slt-logo.png\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Ctitle\u003ESLTMOBITEL Quarters Management System (QMS) - Enterprise Portal\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody class=\u0022bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white\u0022\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E slt-qms-vercel-deployment@1.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 4176 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v5.4.14\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m1805\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4176\u001B[22m/\u001B[39m\r\n",
-        "durationMs": 5832
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003E\nimport RefreshRuntime from \u0022/@react-refresh\u0022\nRefreshRuntime.injectIntoGlobalHook(window)\nwindow.$RefreshReg$ = () =\u003E {}\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type\nwindow.__vite_plugin_react_preamble_installed__ = true\n\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/png\u0022 href=\u0022/slt-logo.png\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Ctitle\u003ESLTMOBITEL Quarters Management System (QMS) - Enterprise Portal\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody class=\u0022bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white\u0022\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E slt-qms-vercel-deployment@1.0.0 dev\r\n\u003E vite --host 127.0.0.1 --port 4176 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v5.4.14\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m395\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4176\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2170
       }
     ],
     "executions": [
@@ -85,10 +85,10 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "10.1.0",
         "cleanup": {
-          "RootProcessId": 14368,
+          "RootProcessId": 17664,
           "Completed": true,
           "ProcessesObserved": 9,
-          "ProcessesTerminated": 0,
+          "ProcessesTerminated": 1,
           "Failure": null
         }
       },
@@ -109,7 +109,7 @@
         "packageManagerExecutable": null,
         "packageManagerVersion": null,
         "cleanup": {
-          "RootProcessId": 31576,
+          "RootProcessId": 17996,
           "Completed": true,
           "ProcessesObserved": 7,
           "ProcessesTerminated": 1,
@@ -133,7 +133,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "10.1.0",
         "cleanup": {
-          "RootProcessId": 7180,
+          "RootProcessId": 20004,
           "Completed": true,
           "ProcessesObserved": 12,
           "ProcessesTerminated": 1,
@@ -156,7 +156,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "10.1.0",
         "cleanup": {
-          "RootProcessId": 22976,
+          "RootProcessId": 11872,
           "Completed": true,
           "ProcessesObserved": 28,
           "ProcessesTerminated": 1,
@@ -186,7 +186,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "10.1.0",
         "cleanup": {
-          "RootProcessId": 21788,
+          "RootProcessId": 10420,
           "Completed": true,
           "ProcessesObserved": 12,
           "ProcessesTerminated": 6,
